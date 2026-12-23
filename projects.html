@@ -1,35 +1,72 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Projects – Daniel Lu</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/style.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Projects – Daniel Lu</title>
+<meta name="description" content="An aging clock built on public GTEx data, and an AI agent for supply chain work." />
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/style.css" />
 </head>
 <body>
-  <main class="container">
-    <header class="fade-in">
-      <h1>Daniel Lu</h1>
-      <nav>
-        <a href="index.html">Home</a>
-        <a href="about.html">About</a>
-        <a href="work.html">Work</a>
-        <a href="passions.html">Passions</a>
-        <a href="projects.html">Projects</a>
-      </nav>
-    </header>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html">Daniel Lu</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="work.html">Work</a>
+      <a href="projects.html" aria-current="page">Projects</a>
+      <a href="about.html">About</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero fade">
+    <h1>Projects</h1>
+    <p class="lede">Things I built on my own time, with the results as they came out.</p>
+  </section>
 
-    <section class="fade-in">
-  <h2>Projects</h2>
-  <p>I care about how biology and health connect to how people live. These projects show how I think and what I’m working toward—work shaped by curiosity, empathy, and human connection, with the hope of empowering others.</p>
-  <ul>
-    <li><strong>Personal Site</strong> – I made this site to be honest about who I am and what matters to me.</li>
-    <li><strong>Biotech & Aging Data Project</strong> – I'm working with biological data—like single-cell expression, gene annotations, and metabolism—to better understand aging and empower others with better decisions in health and research.</li>
-    <li><strong>Experimental Dashboard</strong> – A small project to try out ways of showing lab data more clearly, inspired by my experience at Cytiva.</li>
-  </ul>
-</section>
-  </main>
+  <section class="fade">
+    <h2>Aging clocks from gene expression</h2>
+    <p class="small">Python, scikit-learn, public GTEx v10 data</p>
+    <p>I wanted to know whether a person's age can be read from gene expression, and which genes change with age in more than one tissue. The pipeline downloads public data for 1,771 donor samples, trains a ridge-regression model per tissue, and tests it on donors it has never seen.</p>
+    <div class="stats">
+      <div class="stat"><b>5.6 yrs</b><span>age error in artery tissue, against 10.6 for guessing the average</span></div>
+      <div class="stat"><b>1,787</b><span>genes that change with age in more than one tissue</span></div>
+      <div class="stat"><b>p = 4e-23</b><span>mitochondrial genes among those falling with age</span></div>
+    </div>
+    <p style="margin-top:1.4rem">Two findings I kept in rather than cut: the liver clock barely beats guessing, and no clock works on a tissue it was not trained on. A clock moved to another tissue was off by up to 44 years. I also found a bug in my own first version, because a test on made-up data with ten planted age genes failed. The design matrix had lost its intercept, which made almost every gene look age-related. That story is in the README.</p>
+    <p><a href="https://github.com/daniel-lu-bio/Bioinformatics/tree/main/aging-clock">Code, results and the full write-up</a></p>
+  </section>
+
+  <section class="fade">
+    <h2>Supply chain agent</h2>
+    <p class="small">Python, AI agent instructions, made-up data throughout</p>
+    <p>The sourcing job has a dozen tasks that repeat, and most of them go wrong in the same few ways: a price quoted per pack read as a price each, an old quote compared with a new one, a saving counted twice. So I wrote thirteen workflows and five calculators, and let the AI do the reading and drafting while the code does the arithmetic.</p>
+    <ul class="list">
+      <li>Compares quotes on one basis: same quantity, currency, drawing revision, with freight, duty and tooling added before ranking.</li>
+      <li>Ranks shortages by when each part runs out and what it holds up.</li>
+      <li>Explains cost against plan and suggests the likely cause.</li>
+      <li>Keeps planned savings, realized savings and avoided increases apart.</li>
+      <li>Leaves a blank as a question instead of filling it with a guess.</li>
+    </ul>
+    <p class="small">Write-up coming soon.</p>
+  </section>
+
+  <section class="fade">
+    <h2>What's next</h2>
+    <ul class="list">
+      <li>A senescence atlas from public single-cell data: which cells in an aging tissue look senescent, and how many.</li>
+      <li>A drug-target shortlist built from my own aging signature, using Open Targets and the published literature.</li>
+      <li>A tool that turns messy clinic intake into structured tasks, because that is the problem I most want to work on.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap">
+  <a href="mailto:daniel@daniel-lu.com">daniel@daniel-lu.com</a>
+  <a href="https://github.com/daniel-lu-bio">GitHub</a>
+  <a href="https://www.linkedin.com/in/daniel-lu-bio/">LinkedIn</a>
+</footer>
 </body>
 </html>

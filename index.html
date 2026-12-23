@@ -1,43 +1,83 @@
-<!-- index.html -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Daniel Lu</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/style.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Daniel Lu</title>
+<meta name="description" content="Sourcing engineer in San Jose who builds AI agents for supply chain work and studies human aging data." />
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/style.css" />
 </head>
 <body>
-  <main class="container">
-    <header class="fade-in">
-      <h1>Daniel Lu</h1>
-      <p>Biology. Empathy. Data.</p>
-      <nav>
-        <a href="index.html">Home</a>
-        <a href="about.html">About</a>
-        <a href="work.html">Work</a>
-        <a href="passions.html">Passions</a>
-        <a href="projects.html">Projects</a>
-      </nav>
-    </header>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html">Daniel Lu</a>
+    <nav>
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="work.html">Work</a>
+      <a href="projects.html">Projects</a>
+      <a href="about.html">About</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero fade">
+    <span class="tagline">San Jose, California</span>
+    <h1>I keep science supplied, and I build the tools that do it faster.</h1>
+    <p class="lede">I'm a sourcing engineer at a life-science instrument company. I decide where parts come from, what they should cost, and what happens when a supplier cannot deliver. Before that I fixed those instruments in customers' labs.</p>
+    <p>I also build AI agents for the parts of the job that repeat, and I analyze public human data in my own time. The thread through all of it: I like problems where a clear answer helps someone get their work done.</p>
+    <div class="actions">
+      <a class="btn solid" href="projects.html">See what I've built</a>
+      <a class="btn" href="mailto:daniel@daniel-lu.com">Get in touch</a>
+    </div>
+  </section>
 
-    <section id="about" class="fade-in">
-      <h2>About</h2>
-      <p>I’m Daniel.</p>
-      <p>I started out in field service to be around the tools and people doing research—to learn how science works from the inside. I’ve learned the most while repairing instruments, asking questions, and learning alongside others.</p>
-      <p>Now I’m looking to contribute more directly to the science. I want to use what I’ve learned—both technical and human—to ask better questions, work with data, and do meaningful work that supports people’s lives.</p>
-    </section>
+  <section class="fade">
+    <h2>What I do now</h2>
+    <p>I'm the only US sourcing engineer at my site, so the work runs from the first quote to the last invoice.</p>
+    <div class="stats">
+      <div class="stat"><b>120+</b><span>suppliers I buy from</span></div>
+      <div class="stat"><b>1,500+</b><span>purchased items I set standard costs for</span></div>
+      <div class="stat"><b>3</b><span>product families I keep supplied</span></div>
+      <div class="stat"><b>10 hrs</b><span>a week my AI agents save me</span></div>
+    </div>
+    <ul class="list" style="margin-top:1.6rem">
+      <li>Lead the response when a supplier exits or runs short, and get Engineering, Quality, Product Management, Sales and Finance onto one plan.</li>
+      <li>Quote parts for new products with R&amp;D, compare suppliers, and find where cost can come out before a drawing is final.</li>
+      <li>Negotiate prices and terms, then prove the saving in the receiving data rather than the forecast.</li>
+      <li>Write the process down, then hand the repeating parts to an agent I built.</li>
+    </ul>
+  </section>
 
-    <section id="contact" class="fade-in">
-      <h2>Contact</h2>
-      <p><a href="mailto:daniel@daniel-lu.com"><i class="fa-solid fa-envelope"></i> daniel@daniel-lu.com</a></p>
-      <p>
-        <a href="https://github.com/daniel-lu-bio" target="_blank"><i class="fab fa-github"></i> GitHub</a> · 
-        <a href="https://www.linkedin.com/in/daniel-lu-bio/" target="_blank"><i class="fab fa-linkedin"></i> LinkedIn</a>
-      </p>
-    </section>
-  </main>
+  <section class="fade">
+    <h2>Selected work</h2>
+    <div class="cards two">
+      <article class="card">
+        <span class="meta">Bioinformatics</span>
+        <h3>Aging clocks from gene expression</h3>
+        <p>Can you tell a person's age from gene expression? Within 5.6 years in artery tissue, on 1,771 public samples. The liver clock barely beats guessing, and I say so.</p>
+        <p><a href="https://github.com/daniel-lu-bio/Bioinformatics/tree/main/aging-clock">Read the write-up</a></p>
+      </article>
+      <article class="card">
+        <span class="meta">Supply chain</span>
+        <h3>Supply chain agent</h3>
+        <p>Thirteen workflows and five calculators for the everyday work: coverage, quotes, shortages, cost variance and savings. The AI drafts and asks; the code does the math.</p>
+        <p class="small">Write-up coming soon.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="fade">
+    <h2>Where I'm heading</h2>
+    <p>I want to work where biology and data meet, on products and operations that get something real into people's hands. I started in healthcare as a scribe in an emergency department, and the thing I most want to help fix is how much of a clinician's day is spent away from the patient.</p>
+    <p class="small">Open to roles in product, operations and computational biology. The fastest way to reach me is email.</p>
+  </section>
+</main>
+<footer class="wrap">
+  <a href="mailto:daniel@daniel-lu.com">daniel@daniel-lu.com</a>
+  <a href="https://github.com/daniel-lu-bio">GitHub</a>
+  <a href="https://www.linkedin.com/in/daniel-lu-bio/">LinkedIn</a>
+</footer>
 </body>
 </html>

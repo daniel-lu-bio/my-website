@@ -1,0 +1,5 @@
+# Everyone is welcome, including AI crawlers.
+User-agent: *
+Allow: /
+
+Sitemap: https://daniel-lu.com/sitemap.xml

@@ -6,14 +6,23 @@
   const STEPS = [2, 5, 9, 14, 20];           // doses survived to reach resistance 1 to 5
 
   // ~ wet   . dry   o hiding place   # nothing there   capital S = wet, and where you start
+  // d Gary's desk   c, l, p = the desk with his coffee, lunch or phone on it   L = lunch on a dry tile
   const STAGES = [
     { id: 'flask', name: 'The flask', goal: 0.7, power: 2, deep: 14, staff: 1, kinds: ['drug'],
       map: ['##So##', '##..##', '#....#', '~~~~~~', '~~~~~~', '#~~~~#'] },
-    { id: 'incubator', name: 'The incubator', goal: 0.65, power: 3, deep: 13, staff: 2, kinds: ['drug', 'wipe'],
-      map: ['o.....o', '.SS.~~.', '.SS.~~.', '.......', '.~~.~~.', '.~~.~~.', '...o...', '~~~~~~~'] },
-    { id: 'lab', name: 'The lab', goal: 0.6, power: 4, deep: 12, staff: 3, kinds: ['drug', 'wipe', 'uv'],
-      map: ['o..~~..o', '.~~..~~.', '.~~..~~.', '...##...', '.SS##~~.', '.SS..~~.', '....o...', '.~~..~~.', 'o..~~...'] },
+    { id: 'incubator', name: 'The incubator', goal: 0.65, power: 3, deep: 13, staff: 2, gary: true, kinds: ['drug', 'wipe'],
+      map: ['o.....o', '.SS.~~.', '.SS.~~.', '.......', '.~~.~~.', '.~~.~~L', '...o...', '~~~~~~~'] },
+    { id: 'lab', name: 'The lab', goal: 0.6, power: 4, deep: 12, staff: 3, gary: true, kinds: ['drug', 'wipe', 'uv'],
+      map: ['o..~~..o', '.~~..~~.', '.~~..~~.', '...##...', '.SS##~~.', '.SS..~~.', '....o...', '.~~..dcd', 'o..~~lpd'] },
   ];
+
+  // Things that should never be in a lab. All of them are Gary's.
+  const ITEMS = {
+    coffee: { name: "Gary's coffee", does: 'Reach it for 3 energy.' },
+    lunch:  { name: "Gary's lunch", does: 'Live in it for 1 more energy every turn.' },
+    phone:  { name: "Gary's phone", does: 'Reach it and everyone gathers round a video. Suspicion drops by 25.' },
+    cake:   { name: 'Birthday cake', does: 'Reach it and a scientist goes home sick for 3 turns.' },
+  };
 
   const MUTATIONS = {
     slime:   { name: 'Slime coat', good: 'Thick colonies look one step thinner to scientists.', bad: 'You can store 3 less energy.' },
@@ -41,9 +50,9 @@
   const stageOf = s => STAGES[s.stage];
   const power = s => stageOf(s).power + s.loop;
   const cap = s => 8 - (has(s, 'slime') ? 3 : 0);
-  const maxD = (s, t) => t.t === 'hide' ? 2 : t.t === 'dry' && has(s, 'dry') ? 2 : 3;
+  const maxD = (s, t) => t.t === 'hide' ? 2 : (t.t === 'dry' || t.t === 'desk') && has(s, 'dry') ? 2 : 3;
   const mass = s => s.tiles.reduce((n, t) => n + (live(t) ? t.d : 0), 0);
-  const income = s => 2 + Math.floor(mass(s) / 8) + (has(s, 'fast') ? 1 : 0);
+  const income = s => 2 + Math.floor(mass(s) / 8) + s.tiles.filter(t => live(t) && t.it === 'lunch').length + (has(s, 'fast') ? 1 : 0);
   const share = s => {
     const all = s.tiles.filter(t => t.t !== 'wall');
     return all.filter(live).length / all.length;
@@ -61,12 +70,17 @@
     const st = stageOf(s);
     s.w = st.map[0].length; s.h = st.map.length;
     s.tiles = st.map.join('').split('').map(c => ({
-      t: { '~': 'wet', S: 'wet', '.': 'dry', o: 'hide', '#': 'wall' }[c], d: c === 'S' ? 2 : 0, s: false, r: false }));
+      t: { '~': 'wet', S: 'wet', '.': 'dry', L: 'dry', o: 'hide', '#': 'wall' }[c] || 'desk',
+      it: { c: 'coffee', l: 'lunch', L: 'lunch', p: 'phone' }[c], d: c === 'S' ? 2 : 0, s: false, r: false }));
     s.e = 3; s.alarm = 0; s.clean = st.deep; s.turn = 1; s.status = 'play'; s.offer = [];
     const open = s.tiles.map((t, i) => i).filter(i => s.tiles[i].t !== 'wall' && !s.tiles[i].d);
     s.staff = [];
     for (let i = 0; i < st.staff; i++) {
       s.staff.push({ pos: open[Math.floor(rnd(s) * open.length)], carry: false, next: 0, act: 'look' });
+    }
+    if (st.gary) {
+      const desk = s.tiles.findIndex(t => t.it);
+      s.staff.push({ gary: true, pos: desk, carry: 0, next: 0, act: 'look' });
     }
     plan(s);
     s.staff.forEach(p => { p.act = 'look'; });   // the first round is only a look
@@ -117,19 +131,37 @@
   function plan(s) {
     const st = stageOf(s), taken = new Set();
     for (const p of s.staff) {
+      if (p.out) { p.next = p.pos; p.act = 'look'; continue; }
       const opts = [];
       s.tiles.forEach((t, i) => {
         if (t.t === 'wall' || t.t === 'hide' || i === p.pos || taken.has(i) || cheb(s, i, p.pos) > 3) return;
         let seen = 0;
-        s.tiles.forEach((u, j) => { if (cheb(s, i, j) < 2) seen += look(s, u); });
+        s.tiles.forEach((u, j) => { if (!p.gary && cheb(s, i, j) < 2) seen += look(s, u); });
         opts.push([i, 1 + seen * (0.15 + s.alarm / 60)]);
       });
       let x = rnd(s) * opts.reduce((n, o) => n + o[1], 0);
       p.next = (opts.find(o => (x -= o[1]) <= 0) || opts[opts.length - 1])[0];
       taken.add(p.next);
-      p.act = rnd(s) < 0.45 + s.alarm / 200 ? st.kinds[Math.floor(rnd(s) * st.kinds.length)] : 'look';
+      p.act = !p.gary && rnd(s) < 0.45 + s.alarm / 200 ? st.kinds[Math.floor(rnd(s) * st.kinds.length)] : 'look';
     }
   }
+
+  // You got into something of Gary's.
+  function take(s, i, ev) {
+    const t = s.tiles[i], it = t.it;
+    if (!it || !live(t)) return;
+    ev = ev || (s.news = s.news || []);
+    if (it === 'lunch') { if (!t.ate) { t.ate = true; ev.push({ k: 'got', it, i }); } return; }
+    delete t.it;
+    if (it === 'coffee') s.e += 3;
+    if (it === 'phone') s.alarm = Math.max(0, s.alarm - 25);
+    if (it === 'cake') {
+      const well = s.staff.filter(p => !p.gary && !p.out), sick = well.find(p => p.act !== 'look') || well[0];
+      if (sick) { sick.out = 3; sick.act = 'look'; sick.next = sick.pos; sick.carry = false; }
+    }
+    ev.push({ k: 'got', it, i });
+  }
+  const drop = (t, it) => { t.it = it; delete t.ate; };
 
   // How suspicious one tile looks from right beside it.
   function look(s, t) {
@@ -165,7 +197,7 @@
     if (t.d) return t.d < maxD(s, t) ? 1 : null;                     // thicken
     const from = source(s, i);
     if (!from) return null;
-    return (t.t === 'dry' && !has(s, 'dry') ? 2 : 1) + from - 1;     // divide
+    return ((t.t === 'dry' || t.t === 'desk') && !has(s, 'dry') ? 2 : 1) + from - 1;     // divide
   }
   function act(s, tool, i) {
     const c = cost(s, tool, i), t = s.tiles[i];
@@ -173,7 +205,7 @@
     s.e -= c;
     if (tool === 'sleep') t.s = true;
     else if (t.s) t.s = false;
-    else { t.d++; t.r = false; }
+    else { t.d++; t.r = false; take(s, i); }
     check(s);
     return true;
   }
@@ -182,7 +214,7 @@
   function rise(s) {
     if (!canRise(s)) return false;
     s.e -= riseCost(s);
-    s.tiles.forEach(t => { if (t.r) { t.r = false; t.d = has(s, 'scav') ? Math.min(2, maxD(s, t)) : 1; } });
+    s.tiles.forEach((t, i) => { if (t.r) { t.r = false; t.d = has(s, 'scav') ? Math.min(2, maxD(s, t)) : 1; take(s, i); } });
     s.alarm = Math.min(100, s.alarm + 15);
     check(s);
     return true;
@@ -201,19 +233,30 @@
     const ev = [];
     let seen = 0;
     for (const p of s.staff) {
+      if (p.out) { p.out--; continue; }
       const from = p.pos;
-      if (live(s.tiles[from]) && s.tiles[from].d >= (has(s, 'sticky') ? 1 : 2)) p.carry = true;
+      // Gloves need a thick colony. Bare legs pick up anything, and shed it for 3 stops.
+      if (live(s.tiles[from]) && s.tiles[from].d >= (p.gary || has(s, 'sticky') ? 1 : 2)) p.carry = p.gary ? 3 : true;
       p.pos = p.next;
       ev.push({ k: 'walk', who: s.staff.indexOf(p), from, to: p.pos, act: p.act, cells: zone(s, p.act, p.pos).map(z => z.i) });
-      s.tiles.forEach((t, j) => {
+      if (!p.gary) s.tiles.forEach((t, j) => {      // Gary has never noticed anything
         const far = cheb(s, j, p.pos);
         seen += far < 2 ? look(s, t) : far === 2 && look(s, t) === 7 ? 3 : 0;
       });
       if (p.act !== 'look') treat(s, p.act, zone(s, p.act, p.pos), ev);
       if (p.carry) {                                   // the glove that cleans also plants
         const t = s.tiles[p.pos];
-        if (!t.d) { t.d = 1; t.r = false; p.carry = false; ev.push({ k: 'ride', i: p.pos }); }
+        if (!t.d) { t.d = 1; t.r = false; p.carry = p.gary ? p.carry - 1 : false; ev.push({ k: 'ride', i: p.pos, gary: p.gary }); take(s, p.pos, ev); }
       }
+      const here = s.tiles[p.pos];
+      if (p.gary) {                                    // he leaves something behind every few stops
+        if (s.turn % 4 === 0 && !here.it && here.t !== 'desk' && s.tiles.filter(t => t.it && t.t !== 'desk').length < 3) {
+          const it = ['coffee', 'coffee', 'lunch', 'lunch', 'phone', 'cake'][Math.floor(rnd(s) * 6)];
+          drop(here, it); ev.push({ k: 'left', it, i: p.pos }); take(s, p.pos, ev);
+        }
+      } else s.tiles.forEach((t, j) => {               // everyone else tidies up. Nobody touches his desk.
+        if (t.it && t.t !== 'desk' && cheb(s, j, p.pos) < 2) { ev.push({ k: 'bin', it: t.it, i: j }); delete t.it; }
+      });
     }
     s.alarm += seen ? seen : -(has(s, 'fast') ? 2 : 4);
     s.alarm = Math.max(0, Math.min(100, s.alarm));
@@ -225,6 +268,10 @@
       s.clean = stageOf(s).deep;
       s.alarm = Math.min(s.alarm, 30);
       s.staff.forEach(p => { p.carry = false; });
+      stageOf(s).map.join('').split('').forEach((c, i) => {   // his desk is restocked by morning
+        const it = { c: 'coffee', l: 'lunch', p: 'phone' }[c];
+        if (it && s.tiles[i].t === 'desk') { drop(s.tiles[i], it); take(s, i, ev); }
+      });
     } else if (s.alarm >= 100 && s.clean > 2) {
       s.clean = 2; ev.push({ k: 'alarm' });
     }
@@ -249,7 +296,7 @@
     s.loop++; s.stage = 0; enter(s);
   }
 
-  const api = { KINDS, NAMES, STEPS, STAGES, MUTATIONS, create, act, cost, rise, riseCost, canRise, end, choose, retry,
+  const api = { KINDS, NAMES, STEPS, STAGES, MUTATIONS, ITEMS, create, act, cost, rise, riseCost, canRise, end, choose, retry,
     nextLab, forecast, zone, deepZone, level, share, income, cap, power, dead, live, clone, maxD, look, stageOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Contaminant = api;
 })(typeof self !== 'undefined' ? self : this);

@@ -23,6 +23,17 @@
     'Lab notebook: contamination suspected. Who left this open?',
     'Lab notebook: calling a deep clean.',
   ];
+  const GOT = {
+    coffee: "You're in Gary's coffee. Oat milk and three sugars: 3 more energy.",
+    lunch: "You've moved into Gary's lunch. 1 more energy every turn, until someone bins it.",
+    phone: "You're on Gary's phone. Everyone gathers round to watch a video, and suspicion drops.",
+    cake: 'You got into the birthday cake. Someone goes home sick for 3 turns.',
+  };
+  const LEFT = {
+    coffee: 'Gary put his coffee down on the bench.', lunch: 'Gary left half a tuna sandwich out.',
+    phone: 'Gary put his phone down. It goes to the bathroom with him.', cake: "It's somebody's birthday. Gary cut the cake on the bench.",
+  };
+  const pickNews = () => { const n = s.news || []; delete s.news; return n.map(e => GOT[e.it]); };
   function hint() {
     if (s.status !== 'play') return '';
     const f = G.forecast(s), dying = s.tiles.filter((t, i) => t.d && !f[i].d).length;
@@ -35,9 +46,10 @@
       if (c.status !== 'play') return 'Enough of your dead are waiting. Rise now and this room is yours.';
     }
     return (!s.days && "Dashed lines show where each scientist goes next. End your turn when you're out of energy.")
+      || (s.staff.some(p => p.gary && p.carry) && once('legs', "You're on Gary's bare leg. He'll shed you at his next few stops."))
       || (hits && once('dose', 'That patch is getting a dose. Crosses die. Shields live and build resistance.'))
       || (G.dead(s) && once('dead', 'Your dead left DNA behind, in pink. Rise brings all of it back in one turn.'))
-      || (s.staff.some(p => p.carry) && once('carry', "You're on a glove. You'll land wherever that scientist stops next."))
+      || (s.staff.some(p => p.carry && !p.gary) && once('carry', "You're on a glove. You'll land wherever that scientist stops next."))
       || (s.alarm > 25 && once('alarm', "They're getting suspicious. Thick colonies near a scientist get noticed. Thin film doesn't."))
       || (s.clean <= 4 && once('deep', 'A deep clean is coming. It reaches everything, so get some cells into hiding or make them dormant.'))
       || (tool === 'sleep' ? 'Tap a colony to make it dormant.' : s.e ? 'Tap an empty tile to divide, or your own to thicken it.' : 'Out of energy. End your turn.');
@@ -46,11 +58,15 @@
     const out = [], n = k => ev.filter(e => e.k === k);
     if (n('deep').length) out.push('They scrubbed the whole room with bleach.');
     n('learn').forEach(e => out.push(e.up ? `${G.NAMES[e.kind]} resistance is now ${e.up}.` : `${plural(e.n, 'colony').replace('colonys', 'colonies')} survived ${G.NAMES[e.kind].toLowerCase()} and learned.`));
-    if (n('ride').length) out.push('A glove carried you somewhere new.');
+    n('got').forEach(e => out.push(GOT[e.it]));
+    n('left').forEach(e => out.push(LEFT[e.it]));
+    if (n('bin').length) out.push(`Somebody binned ${G.ITEMS[n('bin')[0].it].name.replace('Birthday', 'the birthday')}.`);
+    if (n('ride').some(e => e.gary)) out.push("Gary's bare legs carried you somewhere new.");
+    if (n('ride').some(e => !e.gary)) out.push('A glove carried you somewhere new.');
     if (n('die').length) out.push(`${plural(n('die').length, 'colony').replace('colonys', 'colonies')} died and left DNA.`);
     if (n('alarm').length) out.push("They've seen enough. Deep clean in 2 turns.");
     out.push(NOTEBOOK[Math.min(4, Math.floor(s.alarm / 25))]);
-    return out.slice(-4);
+    return out.length > 5 ? [...out.slice(0, 4), out[out.length - 1]] : out;
   }
 
   // --- panels ---------------------------------------------------------------
@@ -115,7 +131,7 @@
         s.offer.forEach(m => {
           const b = el('button'), M = G.MUTATIONS[m];
           b.append(el('b', M.name), M.good, el('small', M.bad));
-          b.onclick = () => { G.choose(s, m); fresh([`You're in ${next}. It's bigger, and there are more of them.`]); };
+          b.onclick = () => { G.choose(s, m); fresh([`You're in ${next}. It's bigger, and there are more of them.`]); if (s.stage === 1 && !s.loop) meetGary(); };
           pick.append(b);
         });
         box.append(pick);
@@ -133,6 +149,32 @@
         box => box.append(button(`Take lab ${s.loop + 2}`, () => { G.nextLab(s); fresh(['New lab. Stronger doses.']); })));
     }
   }
+  function meetGary() {
+    card('Everyone here is spotless. Except Gary.', [
+      "Shorts. Flip-flops. That's his tuna sandwich, warming in the incubator.",
+      "He never cleans and never notices you. Even thin film sticks to his bare legs, and he sheds it for 3 stops. He leaves food, coffee and his phone lying around, so get to them before someone tidies up."],
+      box => {
+        const pic = el('div', '', 'gary'); pic.innerHTML = GARY; box.prepend(pic);
+        box.append(button('Thank you, Gary', () => { close(); refresh(); }));
+      });
+    panels();
+  }
+  const GARY = `<svg viewBox="0 0 120 170" role="img" aria-label="Gary, in a Hawaiian shirt, shorts and flip-flops, holding a coffee and a sandwich">
+    <ellipse cx="60" cy="162" rx="40" ry="5" fill="#000" opacity=".15"/>
+    <path d="M47 112v42M73 112v42" stroke="#eebf9b" stroke-width="13" stroke-linecap="round"/>
+    <path d="M45 128l4 3M50 137l-5 3M71 131l5 3M75 142l-5 2" stroke="#7a4a2d" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M36 160h22M62 160h22" stroke="#1c9a8b" stroke-width="6" stroke-linecap="round"/><path d="M41 156l6-6 7 6M66 156l7-6 6 6" fill="none" stroke="#12675d" stroke-width="3"/>
+    <path d="M37 96h46l3 30H63l-3-14-3 14H34z" fill="#c9a263"/><path d="M60 98v14" stroke="#9c7a42" stroke-width="2"/>
+    <path d="M38 64L22 88l12 6M82 64l17 20-11 8" fill="none" stroke="#eebf9b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M42 54h36l13 17-10 9-2 22H41l-2-22-10-9z" fill="#e8483f"/>
+    <g fill="#ffd34d"><circle cx="48" cy="69" r="4"/><circle cx="70" cy="64" r="4"/><circle cx="58" cy="83" r="4"/><circle cx="74" cy="90" r="4"/><circle cx="46" cy="94" r="3.5"/></g>
+    <path d="M52 54l8 11 8-11z" fill="#eebf9b"/>
+    <circle cx="60" cy="34" r="20" fill="#f3c9a6"/><path d="M39 33c-1-20 14-24 24-22 13 1 19 11 17 22-6-3-7-9-9-11-9 5-22 3-27 2-1 4-2 7-5 9z" fill="#8a4b22"/>
+    <circle cx="53" cy="35" r="2.4" fill="#2a1233"/><circle cx="68" cy="35" r="2.4" fill="#2a1233"/><path d="M52 43c4 6 12 6 16 0z" fill="#fff" stroke="#8a3b2d" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M47 18c4-6 22-6 27 0" fill="none" stroke="#4a9fe0" stroke-width="5" stroke-linecap="round"/>
+    <path d="M27 84h17v13a6 6 0 0 1-6 6h-5a6 6 0 0 1-6-6z" fill="#fff" stroke="#6b4a68" stroke-width="2"/><path d="M29 88h13" stroke="#7a4a2d" stroke-width="4"/><path d="M32 79c-3-4 3-5 0-9M39 79c-3-4 3-5 0-9" fill="none" stroke="#6b4a68" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M80 95l20-13 4 16z" fill="#f2d7a0" stroke="#a9773a" stroke-width="2" stroke-linejoin="round"/><path d="M82 96l21-1" stroke="#4da34a" stroke-width="3"/>
+  </svg>`;
   function intro() {
     card('Contaminant', [
       "You're one microbe in a clean lab. You can't move, you can't fight, and everyone here is looking for you.",
@@ -142,9 +184,10 @@
 
   // --- board buttons --------------------------------------------------------
   function describe(i) {
-    const t = s.tiles[i], c = G.cost(s, tool, i), bits = [`Row ${(i / s.w | 0) + 1}, column ${i % s.w + 1}`, { wet: 'wet', dry: 'dry', hide: 'hiding place' }[t.t]];
+    const t = s.tiles[i], c = G.cost(s, tool, i), bits = [`Row ${(i / s.w | 0) + 1}, column ${i % s.w + 1}`, { wet: 'wet', dry: 'dry', hide: 'hiding place', desk: "Gary's desk" }[t.t]];
+    if (t.it) bits.push(`${G.ITEMS[t.it].name}. ${G.ITEMS[t.it].does}`);
     bits.push(t.s ? 'dormant' : t.d ? `your colony, thickness ${t.d}` : t.r ? 'DNA remains' : 'empty');
-    s.staff.forEach(p => { if (p.pos === i) bits.push('a scientist is here'); if (p.next === i) bits.push(`next stop, ${p.act === 'look' ? 'looking' : G.NAMES[p.act]}`); });
+    s.staff.forEach(p => { if (p.out) return; if (p.pos === i) bits.push(p.gary ? 'Gary is here' : 'a scientist is here'); if (p.next === i) bits.push(p.gary ? "Gary's next stop" : `next stop, ${p.act === 'look' ? 'looking' : G.NAMES[p.act]}`); });
     if (t.d && !t.s && !fc[i].d) bits.push('will die this turn');
     else if (t.d && fc[i].d < t.d) bits.push('will survive a dose');
     if (c !== null) bits.push(`costs ${c}`);
@@ -178,10 +221,10 @@
     const before = G.clone(s), use = tool === 'sleep' && !s.tiles[i].d ? 'grow' : tool;
     if (!G.act(s, use, i)) {
       const c = G.cost(s, use, i);
-      notes = [c !== null ? `That costs ${c} and you have ${s.e}.` : s.tiles[i].d ? "That colony can't get any thicker." : "You can't reach that. You only spread to tiles you touch."];
+      notes = [c !== null ? `That costs ${c} and you have ${s.e}.` : s.tiles[i].d ? "That colony can't get any thicker." : s.tiles[i].it ? `${G.ITEMS[s.tiles[i].it].name}. ${G.ITEMS[s.tiles[i].it].does} You can't reach it yet.` : "You can't reach that. You only spread to tiles you touch."];
       panels(); return;
     }
-    past.push(before); pop(i); after();
+    past.push(before); pop(i); const got = pickNews(); if (got.length) notes = got; after();
   }
   function after() { shown = s; refresh(); save(); if (s.status !== 'play') { past = []; screens(); panels(); } }
   function endTurn() {
@@ -192,12 +235,12 @@
     if (still.matches) return finish();
     shown = before; anim = { from: performance.now(), ev, finish, deep: ev.some(e => e.k === 'deep'), time: ev.some(e => e.k === 'deep') ? 1150 : 800 };
     $('end').disabled = true;
-    ev.filter(e => e.k === 'learn' || e.k === 'ride').forEach(e => e.i !== undefined && setTimeout(() => pop(e.i), 800));
+    ev.filter(e => e.k === 'ride').forEach(e => e.i !== undefined && setTimeout(() => pop(e.i), 800));
     loop();
   }
 
   // --- drawing --------------------------------------------------------------
-  const VARS = ['glass', 'rim', 'wet', 'dry', 'hide', 'film', 'cell', 'ghost', 'drug', 'wipe', 'uv', 'bleach', 'coat', 'text', 'bg'];
+  const VARS = ['glass', 'rim', 'wet', 'dry', 'hide', 'film', 'cell', 'ghost', 'drug', 'wipe', 'uv', 'bleach', 'coat', 'text', 'bg', 'desk'];
   function colours() {
     const probe = el('i'); probe.style.display = 'none'; document.body.append(probe);
     VARS.forEach(v => { probe.style.color = `var(--${v})`; C[v] = getComputedStyle(probe).color; }); probe.remove();
@@ -236,10 +279,47 @@
       if (t.t === 'hide') {
         ctx.strokeStyle = C.rim; ctx.lineWidth = Math.max(1.5, cell * 0.045); ctx.lineCap = 'round';
         for (const k of [-0.2, 0, 0.2]) { ctx.beginPath(); ctx.moveTo(x + k * cell, y - cell * 0.24); ctx.lineTo(x + k * cell, y + cell * 0.24); ctx.stroke(); }
+      } else if (t.t === 'desk') {
+        ctx.globalAlpha = 0.35; ctx.strokeStyle = C.hide; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+        for (const k of [-0.2, 0.05, 0.28]) { ctx.beginPath(); ctx.moveTo(x - cell * 0.34, y + k * cell); ctx.quadraticCurveTo(x, y + (k + 0.07) * cell, x + cell * 0.34, y + k * cell); ctx.stroke(); }
+        ctx.globalAlpha = 1;
       } else if (t.t === 'wet') {
         ctx.globalAlpha = 0.45; ctx.strokeStyle = C.glass; ctx.lineWidth = cell * 0.05; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.arc(x, y, cell * 0.33, Math.PI * 1.08, Math.PI * 1.38); ctx.stroke(); ctx.globalAlpha = 1;
       }
+    });
+  }
+
+  // Gary's things, drawn about half a tile wide. They sit in the corner once you've moved in.
+  function mess(now) {
+    shown.tiles.forEach((t, i) => {
+      if (!t.it) return;
+      const [x, y] = at(i), side = t.d || (!anim && s.staff.some(p => !p.out && p.next === i)), k = side ? 0.62 : 1, u = cell * 0.5 * k;
+      ctx.save(); ctx.translate(x + (side ? cell * 0.22 : 0), y - (side ? cell * 0.22 : cell * 0.02)); ctx.scale(u, u);
+      ctx.lineJoin = ctx.lineCap = 'round'; ctx.lineWidth = 0.07; ctx.strokeStyle = '#4b2a3c';
+      const shape = (col, pts) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach(([a, b], n) => ctx[n ? 'lineTo' : 'moveTo'](a, b)); ctx.closePath(); ctx.fill(); ctx.stroke(); };
+      ctx.fillStyle = 'rgb(30 0 40 / 0.18)'; ctx.beginPath(); ctx.ellipse(0.03, 0.47, 0.55, 0.12, 0, 0, 7); ctx.fill();
+      if (t.it === 'coffee') {
+        ctx.beginPath(); ctx.arc(0.36, 0.1, 0.19, -1.4, 1.5); ctx.lineWidth = 0.11; ctx.stroke(); ctx.lineWidth = 0.07;
+        shape('#fff', [[-0.38, -0.18], [0.36, -0.18], [0.28, 0.46], [-0.3, 0.46]]);
+        ctx.fillStyle = '#e8483f'; ctx.fillRect(-0.3, 0.08, 0.6, 0.14);
+        ctx.fillStyle = '#7a4a2d'; ctx.beginPath(); ctx.ellipse(-0.01, -0.18, 0.37, 0.12, 0, 0, 7); ctx.fill(); ctx.stroke();
+        const w = still.matches ? 0 : Math.sin(now / 500 + i) * 0.06; ctx.globalAlpha = 0.6;
+        for (const a of [-0.14, 0.12]) { ctx.beginPath(); ctx.moveTo(a, -0.38); ctx.quadraticCurveTo(a + 0.1 + w, -0.52, a, -0.64); ctx.stroke(); }
+      } else if (t.it === 'lunch') {
+        shape('#f2d7a0', [[-0.56, 0.4], [0.5, 0.4], [0.06, -0.42]]);
+        shape('#5fb356', [[-0.58, 0.28], [0.54, 0.28], [0.56, 0.38], [-0.6, 0.38]]);
+        shape('#e8c68a', [[-0.56, 0.4], [0.52, 0.4], [0.5, 0.54], [-0.54, 0.54]]);
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0.05, -0.12, 0.07, 0, 7); ctx.arc(-0.12, 0.1, 0.05, 0, 7); ctx.fill();
+      } else if (t.it === 'phone') {
+        ctx.rotate(0.22); ctx.fillStyle = '#20142b'; rr(ctx, -0.3, -0.54, 0.6, 1.06, 0.1); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#74d0ff'; ctx.fillRect(-0.22, -0.42, 0.44, 0.8); shape('#fff', [[-0.09, -0.16], [0.14, -0.02], [-0.09, 0.12]]);
+      } else {
+        shape('#ffd9e6', [[-0.5, -0.02], [0.5, -0.02], [0.5, 0.46], [-0.5, 0.46]]); ctx.fillStyle = '#e8483f'; ctx.fillRect(-0.46, 0.18, 0.92, 0.09);
+        ctx.fillStyle = '#fff'; for (const a of [-0.36, -0.12, 0.12, 0.36]) { ctx.beginPath(); ctx.arc(a, 0.02, 0.13, 0, 3.15); ctx.fill(); }
+        for (const a of [-0.25, 0, 0.25]) { ctx.beginPath(); ctx.moveTo(a, -0.05); ctx.lineTo(a, -0.32); ctx.stroke(); ctx.fillStyle = '#ffb52e'; ctx.beginPath(); ctx.ellipse(a, -0.44, 0.06, 0.1, 0, 0, 7); ctx.fill(); }
+      }
+      ctx.restore();
     });
   }
 
@@ -326,7 +406,7 @@
       }
       ctx.globalAlpha = 1;
       if (t.d > 1) {                              // thick colonies keep an eye on the nearest scientist
-        let near = shown.staff[0]; shown.staff.forEach(p => { if (dist(p.pos, i) < dist(near.pos, i)) near = p; });
+        let near = shown.staff[0]; shown.staff.forEach(p => { if (!p.out && !p.gary && dist(p.pos, i) < dist(near.pos, i)) near = p; });
         const [nx, ny] = at(near.pos), a = Math.atan2(ny - y, nx - x), e = cell * (t.d === 3 ? 0.105 : 0.085);
         const shut = !still.matches && (now / 1000 + i * 0.73) % 5 < 0.12;
         for (const k of [-1, 1]) {
@@ -343,8 +423,8 @@
     if (anim || s.status !== 'play' || tool !== 'grow') return;
     s.tiles.forEach((t, i) => {
       const c = G.cost(s, 'grow', i); if (t.d || c === null || c > s.e) return;
-      const [x, y] = at(i); ctx.strokeStyle = C.film; ctx.lineWidth = Math.max(1.5, cell * 0.04); ctx.lineCap = 'round';
-      const a = cell * 0.08;
+      let [x, y] = at(i); ctx.strokeStyle = C.film; ctx.lineWidth = Math.max(1.5, cell * 0.04); ctx.lineCap = 'round';
+      const a = cell * (t.it ? 0.055 : 0.08); if (t.it) y += cell * 0.36;
       for (const o of c > 1 ? [-0.12, 0.12] : [0]) { ctx.beginPath(); ctx.moveTo(x + o * cell - a, y); ctx.lineTo(x + o * cell + a, y); ctx.moveTo(x + o * cell, y - a); ctx.lineTo(x + o * cell, y + a); ctx.stroke(); }
     });
   }
@@ -352,15 +432,19 @@
   const HAIR = ['#5b3420', '#23182b', '#b4622d'];
   function people(k) {
     if (!anim) s.staff.forEach(p => {
-      const [x, y] = at(p.pos), [X, Y] = at(p.next), c = p.act === 'look' ? C.text : C[p.act];
+      if (p.out) return;
+      const [x, y] = at(p.pos), [X, Y] = at(p.next), c = p.gary ? '#e8483f' : p.act === 'look' ? C.text : C[p.act];
       ctx.strokeStyle = c; ctx.lineWidth = Math.max(2, cell * 0.05); ctx.setLineDash([cell * 0.12, cell * 0.12]);
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(X, Y); ctx.stroke(); ctx.setLineDash([]);
       // Next stop: an eye when they only look, a ring when they treat.
       ctx.fillStyle = C.glass; ctx.beginPath();
-      if (p.act === 'look') { ctx.ellipse(X, Y, cell * 0.23, cell * 0.14, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X, Y, cell * 0.07, 0, 7); ctx.fill(); }
+      if (p.gary) {                                    // two flip-flop prints: he isn't looking at anything
+        ctx.fillStyle = c; for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(X + d * cell * 0.09, Y + d * cell * 0.05, cell * 0.06, cell * 0.12, 0, 0, 7); ctx.fill(); }
+      } else if (p.act === 'look') { ctx.ellipse(X, Y, cell * 0.23, cell * 0.14, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X, Y, cell * 0.07, 0, 7); ctx.fill(); }
       else { ctx.arc(X, Y, cell * 0.13, 0, 7); ctx.fill(); ctx.stroke(); }
     });
     shown.staff.forEach((p, n) => {
+      if (p.out) return;
       let [x, y] = at(p.pos), a = 0; const [X, Y] = at(p.next); a = Math.atan2(Y - y, X - x);
       const e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
       if (anim) { x += (X - x) * e; y += (Y - y) * e; }
@@ -368,6 +452,7 @@
       ctx.fillStyle = 'rgb(30 0 40 / 0.22)'; ctx.beginPath(); ctx.ellipse(-u * 0.04, u * 0.1, u * 0.42, u * 0.64, 0, 0, 7); ctx.fill();
       ctx.strokeStyle = C.rim; ctx.lineWidth = Math.max(1, u * 0.05);
       const swing = anim ? Math.sin(k * 18) * 0.12 : 0;
+      if (p.gary) { gary(u, swing, p.carry); ctx.restore(); return; }
       for (const d of [-1, 1]) {                       // sleeves and blue gloves
         ctx.fillStyle = C.coat; ctx.beginPath(); ctx.ellipse(u * (0.22 + d * swing), d * u * 0.46, u * 0.26, u * 0.14, 0, 0, 7); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#4a9fe0'; ctx.beginPath(); ctx.arc(u * (0.5 + d * swing), d * u * 0.44, u * 0.14, 0, 7); ctx.fill();
@@ -379,6 +464,20 @@
       if (p.carry) { ctx.fillStyle = C.film; [[0.52, 0.38], [0.6, 0.5], [0.44, 0.54]].forEach(([q, w]) => { ctx.beginPath(); ctx.arc(u * q, u * w, u * 0.075, 0, 7); ctx.fill(); }); }
       ctx.restore();
     });
+  }
+
+  function gary(u, swing, carry) {                     // from above: bare legs, flip-flops, loud shirt
+    for (const d of [-1, 1]) {
+      const f = d * swing * u;
+      ctx.lineCap = 'round'; ctx.strokeStyle = '#1c9a8b'; ctx.lineWidth = u * 0.24; ctx.beginPath(); ctx.moveTo(u * 0.5 + f, d * u * 0.24); ctx.lineTo(u * 0.78 + f, d * u * 0.24); ctx.stroke();
+      ctx.strokeStyle = '#eebf9b'; ctx.lineWidth = u * 0.17; ctx.beginPath(); ctx.moveTo(u * 0.1, d * u * 0.22); ctx.lineTo(u * 0.68 + f, d * u * 0.24); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, d * u * 0.5); ctx.lineTo(u * 0.3 - f, d * u * 0.62); ctx.stroke();
+      if (carry) { ctx.fillStyle = C.film; for (const q of [0.42, 0.56, 0.68]) { ctx.beginPath(); ctx.arc(u * q + f, d * u * (0.2 + q * 0.08), u * 0.075, 0, 7); ctx.fill(); } }
+    }
+    ctx.fillStyle = '#e8483f'; ctx.beginPath(); ctx.ellipse(0, 0, u * 0.36, u * 0.58, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffd34d'; [[-0.2, -0.32], [0.1, -0.42], [-0.22, 0.28], [0.12, 0.42]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(u * a, u * b, u * 0.08, 0, 7); ctx.fill(); });
+    ctx.fillStyle = '#8a4b22'; ctx.beginPath(); ctx.arc(0, 0, u * 0.29, 0, 7); ctx.fill();
+    ctx.fillStyle = '#f0c9a8'; ctx.beginPath(); ctx.arc(u * 0.05, 0, u * 0.26, -0.9, 0.9); ctx.fill();
   }
 
   function flash(k) {
@@ -397,7 +496,7 @@
     ctx.clearRect(0, 0, view.width, view.height);
     ground();
     const P = anim || s.status !== 'play' ? null : doses();
-    colony(now); reachable(); people(walk);
+    colony(now); mess(now); reachable(); people(walk);
     if (P) badges(P);
     if (anim) flash((el - 480) / (anim.time - 480));
     if (anim && el >= anim.time) anim.finish();
@@ -424,7 +523,7 @@
   const rise = () => {
     if (anim || !G.canRise(s) || !$('card').hidden) return;
     past.push(G.clone(s)); const up = s.tiles.map((t, i) => t.r ? i : -1).filter(i => i >= 0);
-    G.rise(s); up.forEach(pop); notes = [`${plural(up.length, 'colony').replace('colonys', 'colonies')} came back at once. Somebody will notice.`]; after();
+    G.rise(s); up.forEach(pop); notes = [`${plural(up.length, 'colony').replace('colonys', 'colonies')} came back at once. Somebody will notice.`, ...pickNews()]; after();
   };
   $('t-grow').onclick = () => setTool('grow'); $('t-sleep').onclick = () => setTool('sleep');
   $('rise').onclick = rise; $('undo').onclick = undo; $('end').onclick = endTurn;

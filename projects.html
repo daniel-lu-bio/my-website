@@ -4,11 +4,11 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Projects – Daniel Lu</title>
-<meta name="description" content="An aging clock built on public GTEx data, and an AI agent for supply chain work." />
+<meta name="description" content="Projects by Daniel Lu: what changes as we age, and AI agents for sourcing work." />
 <link rel="canonical" href="https://daniel-lu.com/projects.html" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Projects – Daniel Lu" />
-<meta property="og:description" content="An aging clock built on public GTEx data, and an AI agent for supply chain work." />
+<meta property="og:description" content="Projects by Daniel Lu: what changes as we age, and AI agents for sourcing work." />
 <meta property="og:url" content="https://daniel-lu.com/projects.html" />
 <meta name="twitter:card" content="summary" />
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
@@ -31,47 +31,33 @@
 <main class="wrap">
   <section class="hero fade">
     <h1>Projects</h1>
-    <p class="lede">Things I built on my own time, with the results as they came out.</p>
+    <p class="lede">Most of my projects come back to risk: spotting a problem early enough to do something about it.</p>
   </section>
 
   <section class="fade">
-    <h2>Aging clocks from gene expression</h2>
-    <p class="small">Python, scikit-learn, public GTEx v10 data</p>
-    <p>I wanted to know whether a person's age can be read from gene expression, and which genes change with age in more than one tissue. The pipeline downloads public data for 1,771 donor samples, trains a ridge-regression model per tissue, and tests it on donors it has never seen.</p>
-    <div class="stats">
-      <div class="stat"><b>5.6 yrs</b><span>age error in artery tissue, against 10.6 for guessing the average</span></div>
-      <div class="stat"><b>1,787</b><span>genes that change with age in more than one tissue</span></div>
-      <div class="stat"><b>p = 4e-23</b><span>mitochondrial genes among those falling with age</span></div>
-    </div>
-    <p style="margin-top:1.4rem">Two findings I kept in rather than cut: the liver clock barely beats guessing, and no clock works on a tissue it was not trained on. A clock moved to another tissue was off by up to 44 years. I also found a bug in my own first version, because a test on made-up data with ten planted age genes failed. The design matrix had lost its intercept, which made almost every gene look age-related. That story is in the README.</p>
-    <p><a href="https://github.com/daniel-lu-bio/Bioinformatics/tree/main/aging-clock">Code, results and the full write-up</a></p>
+    <h2>What changes as we age</h2>
+    <p>I want to know what starts to go wrong as we get older, and how early we can see it. As a first step, I looked at how gene activity changes with age in artery, muscle, and liver samples.</p>
+    <p>Two things fascinated me. Genes tied to energy production tend to fall with age, while genes tied to inflammation tend to rise. And each tissue seems to age in its own way. A model that reads age well in arteries fails in the liver.</p>
+    <p>Other researchers have found similar patterns, so this is a starting point. It can't tell anyone their risk. That's the question I want to work on next.</p>
+    <p class="small">Built with help from Claude, using public GTEx data. <a href="https://github.com/daniel-lu-bio/Bioinformatics/tree/main/aging-clock">Code and write-up</a></p>
   </section>
 
   <section class="fade">
-    <h2>Supply chain agent</h2>
-    <p class="small">Python, AI agent instructions, made-up data throughout</p>
-    <p>The sourcing job has a dozen tasks that repeat, and most of them go wrong in the same few ways: a price quoted per pack read as a price each, an old quote compared with a new one, a saving counted twice. So I wrote thirteen workflows and five calculators, and let the AI do the reading and drafting while the code does the arithmetic.</p>
+    <h2>AI agents for sourcing</h2>
+    <p>A lot of sourcing work repeats: comparing quotes, tracking shortages, and preparing reports. I built AI agents to take the first pass, and I make the decisions. They save me 10 hours a week.</p>
+  </section>
+
+  <section class="fade">
+    <h2>What I want to explore next</h2>
     <ul class="list">
-      <li>Compares quotes on one basis: same quantity, currency, drawing revision, with freight, duty and tooling added before ranking.</li>
-      <li>Ranks shortages by when each part runs out and what it holds up.</li>
-      <li>Explains cost against plan and suggests the likely cause.</li>
-      <li>Keeps planned savings, realized savings and avoided increases apart.</li>
-      <li>Leaves a blank as a question instead of filling it with a guess.</li>
-    </ul>
-    <p class="small">Write-up coming soon.</p>
-  </section>
-
-  <section class="fade">
-    <h2>What's next</h2>
-    <ul class="list">
-      <li>A senescence atlas from public single-cell data: which cells in an aging tissue look senescent, and how many.</li>
-      <li>A drug-target shortlist built from my own aging signature, using Open Targets and the published literature.</li>
-      <li>A tool that turns messy clinic intake into structured tasks, because that is the problem I most want to work on.</li>
+      <li>Which worn-out cells build up in aging tissue, and what that could mean for disease.</li>
+      <li>Which age-related changes a treatment might be able to reach.</li>
+      <li>How to turn messy clinic intake into clear tasks, so less gets missed.</li>
     </ul>
   </section>
 </main>
 <footer class="wrap">
-  <a href="mailto:daniel@daniel-lu.com">daniel@daniel-lu.com</a>
+  <a href="mailto:hello@daniel-lu.com">hello@daniel-lu.com</a>
   <a href="https://github.com/daniel-lu-bio">GitHub</a>
   <a href="https://www.linkedin.com/in/daniel-lu-bio/">LinkedIn</a>
 </footer>

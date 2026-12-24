@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Contaminant – Daniel Lu</title>
+<meta name="description" content="A slow, quiet takeover game. You are a microbe that can't move, in a lab that keeps cleaning." />
+<link rel="canonical" href="https://daniel-lu.com/contaminant/" />
+<meta name="robots" content="noindex" />
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles/style.css" />
+<link rel="stylesheet" href="game.css" />
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Daniel Lu</a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../work.html">Work</a>
+      <a href="../projects.html">Projects</a>
+      <a href="../about.html">About</a>
+      <a href="./" aria-current="page">Contaminant</a>
+    </nav>
+  </div>
+</header>
+<main class="game">
+  <div class="top">
+    <h1 id="room">The flask</h1>
+    <p id="sub"></p>
+  </div>
+
+  <div class="meters">
+    <div class="meter" id="m-share"><span>Taken over</span><b></b><i><u></u><em></em></i></div>
+    <div class="meter" id="m-alarm"><span>Suspicion</span><b></b><i><u></u></i></div>
+    <div class="meter" id="m-clean"><span>Deep clean in</span><b></b><i><u></u></i></div>
+  </div>
+
+  <div class="stage">
+    <div class="board" id="board">
+      <canvas id="view" aria-hidden="true"></canvas>
+      <div id="grid" role="group" aria-label="The board"></div>
+      <div id="card" hidden></div>
+    </div>
+  </div>
+
+  <div class="play">
+    <p id="hint" role="status"></p>
+    <div class="energy" id="energy"></div>
+    <div class="tools">
+      <button id="t-grow" aria-pressed="true">Grow</button>
+      <button id="t-sleep" aria-pressed="false">Go dormant</button>
+      <button id="rise">Rise</button>
+      <button id="undo">Undo</button>
+      <button id="end" class="main">End turn</button>
+    </div>
+    <ul id="log" aria-live="polite"></ul>
+  </div>
+
+  <div class="side">
+    <h2>Resistance</h2>
+    <div id="res"></div>
+    <div id="muts"></div>
+    <details>
+      <summary>How it works</summary>
+      <ul>
+        <li>You can't move. You divide into a tile that touches you, or you wait for a glove. A scientist standing on your thick colony carries you to their next stop.</li>
+        <li>Tap an empty tile to divide into it. Tap your own tile to thicken it, up to 3. Wet tiles cost 1 and dry tiles cost 2.</li>
+        <li>Thin film is invisible but dies easily. Thick colonies survive, feed you more energy, and get noticed.</li>
+        <li>You see each scientist's next stop before they go. Numbers show the dose, which is weaker at the edges. A cross marks a colony that will die. A shield marks one that will live and learn.</li>
+        <li>Surviving a dose builds resistance to it, and you keep that when you're wiped out.</li>
+        <li>Dormant cells survive anything, but they don't grow, feed you, or count toward the takeover.</li>
+        <li>Dead cells leave DNA. Rise brings all of them back in one turn. Cleaning the same spot again washes the DNA away.</li>
+        <li>Drains, seals, and seams hide you from everything but the deep clean.</li>
+      </ul>
+      <p class="keys">Keys: arrows and Space to play a tile, G grow, S dormant, R rise, U undo, E end turn.</p>
+    </details>
+    <button id="reset" class="quiet">Start over</button>
+  </div>
+</main>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

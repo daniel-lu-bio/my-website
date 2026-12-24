@@ -46,7 +46,7 @@ body {
   border-bottom: 1px solid var(--line);
 }
 .site-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.9rem; }
-.brand { font-weight: 700; letter-spacing: -0.02em; text-decoration: none; color: var(--text); }
+.brand { white-space: nowrap; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; color: var(--text); }
 nav { display: flex; flex-wrap: wrap; gap: 1.1rem; }
 nav a { font-size: 0.95rem; color: var(--muted); text-decoration: none; }
 nav a:hover, nav a[aria-current="page"] { color: var(--accent); }
@@ -111,3 +111,7 @@ img.portrait { width: 100%; max-width: 420px; height: auto; border-radius: var(-
 .fade:nth-of-type(3) { animation-delay: 0.1s; }
 @keyframes rise { to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .fade { animation: none; opacity: 1; transform: none; } html { scroll-behavior: auto; } }
+
+/* nothing to see here */
+.speck { display: inline-block; vertical-align: middle; line-height: 0; color: #8b55c0; opacity: 0.75; }
+.speck:hover { opacity: 1; }

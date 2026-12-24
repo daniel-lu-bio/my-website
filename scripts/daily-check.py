@@ -1,11 +1,11 @@
-"""Weekly check for daniel-lu.com. No LLM, no API keys, no cost.
+"""Daily check for daniel-lu.com. No LLM, no API keys, no cost.
 
   - every link on the site resolves, internal and external
   - the live site answers over HTTPS with a valid certificate
   - each page still has its title, description and canonical link
   - the sitemap lists every page, and no page is missing from it
 
-Writes weekly-report.md and exits 1 if anything failed.
+Writes daily-report.md and exits 1 if anything failed.
 """
 import re
 import ssl
@@ -98,7 +98,7 @@ for name in text:
         failed = True
 say("ok", f"{len(listed)} pages listed")
 
-report = "# Weekly check\n\n" + "\n".join(lines) + "\n"
-(ROOT / "weekly-report.md").write_text(report)
+report = "# Daily check\n\n" + "\n".join(lines) + "\n"
+(ROOT / "daily-report.md").write_text(report)
 print(report)
 sys.exit(1 if failed else 0)

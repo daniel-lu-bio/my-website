@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; media-src blob:; base-uri 'none'; form-action 'self'">
 <title>Private page</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap">
 <!-- What this page shows is encrypted. The files beside it can't be read without the password. -->
@@ -35,9 +35,10 @@ svg{display:block;width:100%;height:auto;overflow:visible}svg [data-i],svg [data
 .band{background:var(--band);color:#fff;padding-block:clamp(22px,4vw,40px) 10px}.band small,.band .kick{color:var(--bandsoft)}.band a{color:#fff}
 .band h2{font-size:clamp(25px,4vw,34px);line-height:1.15;letter-spacing:-.025em;margin:4px 0 10px;text-wrap:balance}
 .model{margin-top:10px}.use{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0}.band .use{border-color:#6d978b}
-.copy{min-height:44px;padding:0 18px;margin-top:12px;border-radius:22px;background:var(--me);color:var(--bg);font-weight:500}.band .copy{background:none;color:#fff;border:1px solid #6d978b}
+.copy{min-height:44px;padding:0 18px;margin-top:12px;border-radius:22px;background:var(--me);color:var(--bg);font-weight:500}.band .copy,.copy.save{background:none;color:inherit;border:1px solid #6d978b}.copy.save[aria-pressed=true]{background:var(--pale);border-color:var(--pale);color:var(--ink)}.band .copy.save[aria-pressed=true]{color:#12332d;background:#d6e9e2}
 .listen{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 24px;border-radius:28px;text-decoration:none;background:#fff;color:#12332d;font-size:18px;font-weight:700}
-.band .listen{color:#12332d}.hint{color:var(--bandsoft);font-size:14px;margin:8px 0 22px}
+.hint{color:var(--bandsoft);font-size:14px;margin:8px 0 22px}
+.band .talk{background:none;color:#fff;border:1px solid #6d978b}.listen[aria-pressed=true] i{width:15px;height:15px;border:solid currentColor;border-width:0 5px}
 .listen i{width:0;height:0;border:solid transparent;border-width:9px 0 9px 15px;border-left-color:currentColor}
 .ideas{margin:0;padding-left:1.4em}.ideas li{padding:0 0 18px 4px}.ideas b{font-weight:500}
 summary{min-height:48px;padding:8px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;font-weight:500;line-height:1.35;list-style:none}summary::-webkit-details-marker{display:none}summary small{display:block;font-weight:400}
@@ -84,8 +85,8 @@ summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border
 <p id="m" role="alert"></p>
 </form></div>
 <div id="app" hidden>
-<header class="in head"><h1 id="title"></h1><nav class="pills" aria-label="Views"><a class="pill" href="#today" data-v="today">Today</a><a class="pill" href="#system" data-v="system">System</a><button class="pill" id="out">Lock</button></nav></header>
-<main><div id="today"></div><div id="system" hidden></div></main>
+<header class="in head"><h1 id="title"></h1><nav class="pills" aria-label="Views"><a class="pill" href="#today" data-v="today">Today</a><a class="pill" href="#saved" data-v="saved">Saved</a><a class="pill" href="#system" data-v="system">System</a><button class="pill" id="out">Lock</button></nav></header>
+<main><div id="today"></div><div id="saved" hidden></div><div id="system" hidden></div></main>
 </div>
 <script>{
 const LOCK={"s":"BbTSJeZDBNDOXZtFa4u21g==","v":"MhyN/ER8JIK2DKLE","n":1000000,"d":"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"};
@@ -121,19 +122,36 @@ function systemView(D,root){
  show();setInterval(show,30000)
 }
 
+const player=new Audio();let clip='';
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
-const where=f=>f.subjects.map(s=>s.replace('Other: ','')).join(' + ');
+const where=f=>(f.subjects||[]).map(s=>s.replace('Other: ','')).join(' + ');
+const whose={others:'From others',claude:'From Claude',me:'Mine'};
+const learn=f=>f.model?`<p class="model"><b>Model to reuse.</b> ${esc(f.model)}</p>`:'';
+const why=f=>`${f.opens?`<p><b>What it opens up.</b> ${esc(f.opens)}</p>`:''}<p><b>${esc(cap(f.certainty))} certainty.</b> ${esc(f.why)}</p>${f.source?`<p><a href="${href(f.source.url)}">${esc(f.source.name)}</a>, ${nice(f.source.published)}</p>`:''}`;
+// Saved ideas: only ids and days are kept on this device. The words stay locked in each day's file.
+const CARDS={},DAYS={},kept=()=>{try{return JSON.parse(localStorage.getItem('saved'))||{}}catch{return{}}};
+const add=T=>[...T.frontiers,...T.ideas].forEach(f=>CARDS[f.id]={...f,day:T.date,max:T.measures.length*2});
+const save=f=>{const on=f.id in kept();return`<button class="copy save" data-s="${esc(f.id)}" aria-pressed="${on}">${on?'Saved':'Save'}</button>`};
+const act=f=>`<div class="use">${f.try?`<small>Try it with AI</small><p>${esc(f.try)}</p>`:''}<div class="pills"><button class="copy" data-c="${esc(f.id)}">Copy for Claude</button>${save(f)}</div></div>`;
+const count=()=>{const n=Object.keys(kept()).length;$('[data-v=saved]').textContent='Saved'+(n?' '+n:'')};
+document.addEventListener('click',async e=>{const c=e.target.closest('[data-c]'),v=e.target.closest('[data-s]');
+ if(c){const f=CARDS[c.dataset.c];try{await navigator.clipboard.writeText(`${f.title}\n${f.what}\n${f.model?'Model to reuse: '+f.model+'\n':''}${f.source?'Source: '+f.source.url+'\n':''}\nHelp me try this${f.try?': '+f.try:'.'}`);c.textContent='Copied'}catch{c.textContent='Couldn’t copy'}setTimeout(()=>c.textContent='Copy for Claude',2000)}
+ if(v){const id=v.dataset.s,k=kept();id in k?delete k[id]:k[id]=CARDS[id].day;try{localStorage.setItem('saved',JSON.stringify(k))}catch{v.textContent='Couldn’t save';return}
+  document.querySelectorAll('[data-s]').forEach(b=>{const on=b.dataset.s in k;b.setAttribute('aria-pressed',on);b.textContent=on?'Saved':'Save'});count()}});
+async function savedView(root){
+ const k=kept(),ids=Object.keys(k);
+ await Promise.all([...new Set(ids.filter(id=>!CARDS[id]).map(id=>k[id]))].map(async d=>{try{add(DAYS[d]??=await read(d+'.json'))}catch{}}));
+ const L=ids.map(id=>CARDS[id]).filter(Boolean).sort((a,b)=>b.value/b.max-a.value/a.max||(b.wow||0)-(a.wow||0));
+ root.innerHTML=`<div class="in day"><section><p class="sub">${L.length?'Coolest first. Kept on this device only.':'Nothing saved yet. Tap Save on any idea and it shows up here, coolest first.'}</p>${L.length<ids.length?`<p class="sub">${ids.length-L.length} couldn’t load. Check your connection.</p>`:''}<div class="list">${L.map((f,i)=>`<details><summary><span><small>${i+1}. ${f.value} of ${f.max}${where(f)?' · '+esc(where(f)):''}</small>${esc(f.title)}</span></summary><div class="body"><p>${esc(f.what)}</p>${learn(f)}${act(f)}${why(f)}</div></details>`).join('')}</div></section></div>`;
+}
 function todayView(T,root,dates,go){
  const F=T.frontiers,max=T.measures.length*2,fl=T.flow,top=F.find(f=>f.id==T.pick)||F[0];
  const rest=F.filter(f=>f!==top);
- const ask=top&&`Turn this into a one-minute spoken briefing I can listen to. Use natural, friendly sentences, with no lists or symbols. End by asking which one I want to try.\n\nTop pick: ${top.title}. ${top.what}${top.model?' Model to reuse: '+top.model:''} Try it: ${top.try}\n\nTop ideas:\n${T.ideas.slice(0,3).map(o=>`- ${o.title}. ${o.what}`).join('\n')}`;
- const whose={others:'From others',claude:'From Claude',me:'Mine'};
- const learn=f=>f.model?`<p class="model"><b>Model to reuse.</b> ${esc(f.model)}</p>`:'';
- const act=f=>`<div class="use"><small>Try it with AI</small><p>${esc(f.try)}</p><button class="copy" data-c="${F.indexOf(f)}">Copy for Claude</button></div>`;
- const why=f=>`<p><b>What it opens up.</b> ${esc(f.opens)}</p><p><b>${esc(cap(f.certainty))} certainty.</b> ${esc(f.why)}</p><p><a href="${href(f.source.url)}">${esc(f.source.name)}</a>, ${nice(f.source.published)}</p>`;
- const idea=o=>`<li><b>${o.source?`<a href="${href(o.source.url)}">${esc(o.title)}</a>`:esc(o.title)}</b><p>${esc(o.what)}</p><small>${[whose[o.from],o.value+' of '+max,cap(o.certainty)+' certainty'].filter(Boolean).map(esc).join(' · ')}</small></li>`;
+ const ask=top&&`Talk me through these ideas like a friend. Keep it to about a minute, in short spoken sentences with no lists. Then ask which one I want to try, and help me start.\n\nTop pick: ${top.title}. ${top.what}${top.model?' Model to reuse: '+top.model:''} Try it: ${top.try}\n\nTop ideas:\n${T.ideas.slice(0,3).map(o=>`- ${o.title}. ${o.what}`).join('\n')}`;
+ add(T);
+ const idea=o=>`<li><b>${o.source?`<a href="${href(o.source.url)}">${esc(o.title)}</a>`:esc(o.title)}</b><p>${esc(o.what)}</p><small>${[whose[o.from],o.value+' of '+max,cap(o.certainty)+' certainty'].filter(Boolean).map(esc).join(' · ')}</small><br>${save(o)}</li>`;
  const more=T.ideas.slice(3);
- root.innerHTML=`${top?`<section class="band"><div class="in day"><a class="listen" id="listen" href="https://claude.ai/new?q=${encodeURIComponent(ask)}" target="_blank" rel="noopener"><i></i>Listen with Claude</a><p class="hint">Send it, then tap play under the reply. If the box is empty, paste.</p><p class="kick">Start here · ${esc(where(top))}</p><h2>${esc(top.title)}</h2><p>${esc(top.what)}</p>${learn(top)}${act(top)}<details><summary>Why it matters and source</summary><div class="body">${why(top)}</div></details></div></section>`:''}
+ root.innerHTML=`${top?`<section class="band"><div class="in day"><div class="pills"><button class="listen" id="play" aria-pressed="false" hidden><i></i><span></span></button><a class="listen talk" id="listen" href="https://claude.ai/new?q=${encodeURIComponent(ask)}" target="_blank" rel="noopener">Talk to Claude</a></div><p class="hint">Talk to Claude opens a chat with today’s ideas. If the box is empty, paste.</p><p class="kick">Start here · ${esc(where(top))}</p><h2>${esc(top.title)}</h2><p>${esc(top.what)}</p>${learn(top)}${act(top)}<details><summary>Why it matters and source</summary><div class="body">${why(top)}</div></details></div></section>`:''}
  <div class="in day">
  ${T.tip?`<section><h2>Quick tip</h2><p><b>${esc(T.tip.title)}</b></p><p>${esc(T.tip.what)}</p></section>`:''}
  ${T.ideas.length?`<section><h2>Top ideas</h2><ol class="ideas">${T.ideas.slice(0,3).map(idea).join('')}</ol>${more.length?`<details><summary>${more.length} more idea${more.length>1?'s':''}</summary><ol class="ideas" start="4">${more.map(idea).join('')}</ol></details>`:''}</section>`:''}
@@ -142,11 +160,14 @@ function todayView(T,root,dates,go){
  <p><input class="field" id="find" type="search" placeholder="Filter ${T.scanned.length.toLocaleString()} headlines" aria-label="Filter headlines"></p><ul id="all"></ul></div></details></section>
  ${dates.length>1?`<p><label>Another day <select class="field" id="day">${dates.map(d=>`<option value="${d}"${d==T.date?' selected':''}>${nice(d)}</option>`).join('')}</select></label></p>`:''}</div>`;
  const q=x=>root.querySelector(x);
- root.onclick=async e=>{const l=e.target.closest('#listen');
+ root.onclick=e=>{const l=e.target.closest('#listen');
   if(l){navigator.clipboard?.writeText(ask).catch(()=>{});return}
-  const b=e.target.closest('[data-c]');if(!b)return;const f=F[+b.dataset.c];
-  try{await navigator.clipboard.writeText(`${f.title}\n${f.what}\n${f.model?'Model to reuse: '+f.model+'\n':''}Source: ${f.source.url}\n\nHelp me try this: ${f.try}`);b.textContent='Copied'}catch{b.textContent='Couldn’t copy'}
-  setTimeout(()=>b.textContent='Copy for Claude',2000)};
+  if(e.target.closest('#play')){player.paused?player.play().catch(()=>{}):player.pause();return}
+  };
+ // The recording is locked like the rest of the page. It loads ahead, so it plays on the first tap.
+ player.pause();player.removeAttribute('src');if(clip)URL.revokeObjectURL(clip);clip='';
+ read(T.date+'-audio.json').then(x=>{const p=q('#play');if(!p||date!=T.date)return;player.src=clip=URL.createObjectURL(new Blob([un(x.mp3)],{type:'audio/mpeg'}));
+  const set=()=>{const on=!player.paused&&!player.ended;p.setAttribute('aria-pressed',on);p.lastChild.textContent=on?'Pause':'Listen, '+(x.sec<90?x.sec+' sec':Math.round(x.sec/60)+' min')};player.onplay=player.onpause=player.onended=set;set();p.hidden=false}).catch(()=>{});
  const fill=()=>{const t=q('#find').value.toLowerCase();q('#all').innerHTML=T.scanned.filter(x=>(x[0]+x[2]).toLowerCase().includes(t)).map(x=>`<li><a href="${href(x[1])}">${esc(x[0])}</a><small>${esc(x[2])}</small></li>`).join('')||'<li>No headlines match.</li>'};
  q('#scan').addEventListener('toggle',fill,{once:true});q('#find').addEventListener('input',fill);
  const sel=q('#day');if(sel)sel.onchange=()=>go(sel.value)
@@ -159,8 +180,8 @@ const unlock=async pw=>{const k=await sub.importKey('raw',new TextEncoder().enco
  return sub.importKey('pkcs8',await sub.decrypt({name:A,iv:un(LOCK.v)},key,un(LOCK.d)),{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt'])};
 let KEY;const get=async f=>{const r=await fetch('data/'+f,{cache:'no-cache'});if(!r.ok)throw Error(f+' '+r.status);return r.json()};
 const read=async f=>{const x=await get(f),k=await sub.importKey('raw',await sub.decrypt({name:'RSA-OAEP'},KEY,un(x.k)),A,false,['decrypt']);return JSON.parse(new TextDecoder().decode(await sub.decrypt({name:A,iv:un(x.v)},k,un(x.d))))};
-let T,dates=[],date;const title=()=>{const v=location.hash=='#system'?'system':'today';$('#today').hidden=v!='today';$('#system').hidden=v!='system';document.querySelectorAll('[data-v]').forEach(a=>a.dataset.v==v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#title').textContent=v=='system'?'My system':date==new Date().toLocaleDateString('en-CA')?'Today’s ideas':'Ideas for '+nice(date,{weekday:'long',month:'short',day:'numeric'});document.title=$('#title').textContent};
-const go=async d=>{T=await read(d+'.json');date=d;todayView(T,$('#today'),dates,go);title()};
+let T,dates=[],date;const title=()=>{const h=location.hash.slice(1),v=['saved','system'].includes(h)?h:'today';for(const x of['today','saved','system'])$('#'+x).hidden=x!=v;if(v=='saved')savedView($('#saved'));count();document.querySelectorAll('[data-v]').forEach(a=>a.dataset.v==v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#title').textContent=v=='system'?'My system':v=='saved'?'Saved ideas':date==new Date().toLocaleDateString('en-CA')?'Today’s ideas':'Ideas for '+nice(date,{weekday:'long',month:'short',day:'numeric'});document.title=$('#title').textContent};
+const go=async d=>{T=DAYS[d]??=await read(d+'.json');date=d;todayView(T,$('#today'),dates,go);title()};
 const open=async()=>{dates=(await get('index.json')).days;const sys=await read('system.json');await go(dates[0]);$('#lock').hidden=true;$('#app').hidden=false;systemView(sys,$('#system'));title()};
 addEventListener('hashchange',()=>{if(!$('#app').hidden){title();scrollTo(0,0)}});
 $('#out').onclick=async()=>{try{await store('readwrite',s=>s.clear())}catch{}location.replace(location.pathname);location.reload()};

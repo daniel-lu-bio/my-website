@@ -1,0 +1,137 @@
+/* The holiday version of the site. Everything here is scoped to html.wacky, so the normal version is untouched.
+   To remove it: delete this file, js/wacky.js, and the lines between the "holiday" comments in each page's head. */
+html.wacky {
+  --bg: #ff8fc7; --surface: #fffdf8; --line: #ffc2de; --text: #3b0a2c; --muted: #5b2348;
+  --accent: #b30b3a; --accent-soft: #ffe1ee; --font: 'Baloo 2', 'Inter', system-ui, sans-serif;
+  color-scheme: light; overflow-x: clip;
+  background: linear-gradient(#ff5fae 0, #ff9fd0 34vh, #ffd3e8 70vh, #c9f2ff 100vh) fixed;
+}
+.wacky body { background: none; font-size: 1.08rem; line-height: 1.55; padding-bottom: 170px; overflow-x: clip; }
+.wacky .wrap { max-width: 860px; }
+.wacky main { position: relative; z-index: 2; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+/* header: a candy cane lying down */
+.wacky .site-head { background: repeating-linear-gradient(115deg, #e3123f 0 34px, #fff 34px 68px); backdrop-filter: none;
+  border-bottom: 0; box-shadow: 0 6px 0 #a20a2d; z-index: 20; }
+.wacky .site-head .wrap { padding-block: 0.7rem; flex-wrap: wrap; }
+.wacky .brand, .wacky nav a { background: #fffdf8; color: #3b0a2c; border: 3px solid #3b0a2c; border-radius: 999px; padding: 0.2rem 0.9rem; font-weight: 700; }
+.wacky .brand { font-family: Chango, var(--font); font-weight: 400; rotate: -4deg; background: #ffe14d; }
+.wacky nav { gap: 0.5rem; }
+.wacky nav a:nth-child(odd) { rotate: 3deg; } .wacky nav a:nth-child(even) { rotate: -3deg; }
+.wacky nav a:hover { animation: jelly 0.5s; color: #b30b3a; }
+.wacky nav a[aria-current="page"] { background: #7df0d0; color: #3b0a2c; }
+
+/* sections: gingerbread windows with candy cane frames and snow on top */
+.wacky section { position: relative; margin-top: 4.6rem; padding: 2.6rem 2rem 2rem; border: 14px solid transparent; border-radius: 34px;
+  background: linear-gradient(#fffdf8, #fffdf8) padding-box, repeating-linear-gradient(45deg, var(--stripe, #e3123f) 0 16px, #fff 16px 32px) border-box;
+  box-shadow: 0 12px 0 rgba(120, 10, 70, 0.28); }
+.wacky section:last-of-type { border-bottom: 14px solid transparent; }
+.wacky section:nth-of-type(odd) { rotate: -0.7deg; }
+.wacky section:nth-of-type(even) { rotate: 0.8deg; --stripe: #0b8f63; }
+.wacky section:nth-of-type(3n) { --stripe: #7a2be0; }
+.wacky section::before { content: ""; position: absolute; left: -22px; right: -22px; top: -44px; height: 62px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='62' viewBox='0 0 240 62'%3E%3Cpath d='M0 20c20-16 40-16 60-6s40 10 60 0 40-10 60 0 40 22 60 6V40q-10 0-10 9t-10 9-10-9-10-9q-10 0-10 9t-10 9-10-9-10-9q-10 0-10 9t-10 9-10-9-10-9q-10 0-10 9t-10 9-10-9-10-9q-10 0-10 9t-10 9-10-9-10-9q-10 0-10 9t-10 9-10-9-10-9z' fill='%23fff'/%3E%3Cpath d='M0 33q10-5 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0' fill='none' stroke='%23bfe6f7' stroke-width='3'/%3E%3C/svg%3E") repeat-x; background-size: 240px 62px; }
+
+.wacky h1, .wacky h2 { font-family: Chango, var(--font); font-weight: 400; letter-spacing: 0; line-height: 1.22; }
+.wacky h1 { font-size: clamp(1.75rem, 5.4vw, 2.9rem); }
+.wacky h2 { font-size: clamp(1.35rem, 4vw, 1.9rem); }
+.wacky h3 { font-size: 1.25rem; line-height: 1.25; }
+.wacky .w { display: inline-block; white-space: nowrap; }
+.wacky .w i { display: inline-block; font-style: normal; animation: bob 2.6s ease-in-out infinite; animation-delay: calc(var(--n) * -0.19s); }
+.wacky .w i:nth-child(4n+1) { color: #c40f3a; } .wacky .w i:nth-child(4n+2) { color: #0a7a55; }
+.wacky .w i:nth-child(4n+3) { color: #6a21cc; } .wacky .w i:nth-child(4n) { color: #0b62b8; }
+.wacky .lede { font-size: 1.22rem; }
+.wacky .tagline { font-family: var(--font); font-weight: 700; font-size: 1rem; letter-spacing: 0; text-transform: none; background: #ffe14d; color: #3b0a2c; border: 3px dashed #3b0a2c; rotate: -3deg; }
+
+.wacky .btn { border: 4px solid #3b0a2c; background: #7df0d0; color: #3b0a2c; font-size: 1.05rem; box-shadow: 0 6px 0 #3b0a2c; transition: translate 0.1s, box-shadow 0.1s; }
+.wacky .btn.solid { background: #ffe14d; color: #3b0a2c; }
+.wacky .btn:hover { opacity: 1; animation: jelly 0.5s; }
+.wacky .btn:active { translate: 0 6px; box-shadow: 0 0 0 #3b0a2c; }
+
+/* cards: wrapped sweets */
+.wacky .cards { gap: 1.6rem; }
+.wacky .card { border: 4px solid #3b0a2c; border-radius: 40px 14px 40px 14px; background: #bff5e4; box-shadow: 7px 7px 0 #3b0a2c; }
+.wacky .card:nth-child(even) { background: #ffe88a; border-radius: 14px 40px 14px 40px; }
+.wacky .card:hover { border-color: #3b0a2c; transform: rotate(-3deg) scale(1.03); }
+.wacky .card p, .wacky .card .meta { color: #3b0a2c; }
+.wacky .card .meta { font-family: var(--font); font-weight: 700; font-size: 0.95rem; letter-spacing: 0; text-transform: none; }
+
+/* numbers: gumdrops */
+.wacky .stats { grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); }
+.wacky .stat { border: 0; color: #fff; text-align: center; padding: 2rem 0.9rem 1rem; border-radius: 50% 50% 22px 22px / 62% 62% 22px 22px;
+  background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.75) 0 7%, transparent 8%), radial-gradient(#ffffff55 1.4px, transparent 1.6px) 0 0/11px 11px, var(--g, #c40f3a);
+  box-shadow: inset 0 -10px 0 rgba(0,0,0,.16), 0 7px 0 rgba(59,10,44,.35); }
+.wacky .stat:nth-child(2) { --g: #0a7a55; } .wacky .stat:nth-child(3) { --g: #6a21cc; } .wacky .stat:nth-child(4) { --g: #0b62b8; }
+.wacky .stat b { font-family: Chango, var(--font); font-weight: 400; font-size: 1.65rem; }
+.wacky .stat span { color: #fff; font-weight: 600; font-size: 1rem; line-height: 1.25; display: block; }
+.wacky .stat:hover { animation: jelly 0.6s; }
+
+.wacky ul.list li { padding-left: 2.3rem; }
+.wacky ul.list li::before { width: 24px; height: 24px; top: 0.05em; background: conic-gradient(#e3123f 0 12.5%, #fff 0 25%, #e3123f 0 37.5%, #fff 0 50%, #e3123f 0 62.5%, #fff 0 75%, #e3123f 0 87.5%, #fff 0); border: 2px solid #a20a2d; animation: spin 5s linear infinite; }
+.wacky .role { border-top: 6px dotted #ff8fc7; } .wacky .role:first-of-type { border-top: 0; }
+.wacky .role .when { font-family: var(--font); font-weight: 700; font-size: 1rem; color: #b30b3a; }
+.wacky footer { position: relative; z-index: 2; margin-top: 3rem; font-weight: 700; }
+.wacky footer a { color: #3b0a2c; }
+.wacky :focus-visible { outline: 4px solid #0b62b8; outline-offset: 3px; }
+
+/* giant canes at the edges */
+.cane { position: fixed; bottom: 30px; width: 130px; z-index: 1; transform-origin: 50% 100%; animation: sway 5s ease-in-out infinite; pointer-events: none; display: none; }
+.cane.l { left: 1vw; } .cane.r { right: 1vw; scale: -1 1; animation-delay: -2.5s; }
+@media (min-width: 1160px) { .cane { display: block; } }
+
+/* ground and its residents */
+#ground { position: fixed; left: 0; right: 0; bottom: 0; height: 58px; z-index: 5; pointer-events: none; }
+#ground > svg { width: 100%; height: 100%; display: block; }
+.walker { position: absolute; bottom: 16px; left: 0; width: 92px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; will-change: transform; }
+.walker svg { display: block; width: 100%; overflow: visible; }
+.walker .body { transform-origin: 60px 150px; animation: waddle 0.7s ease-in-out infinite; transition: scale 0.7s; }
+.walker .leg { transform-origin: 60px 148px; animation: step 0.7s ease-in-out infinite; }
+.walker .leg.b { animation-delay: -0.35s; }
+.walker.melt .body { scale: 1.7 0.22; animation: none; }
+.say { position: absolute; bottom: 100%; left: 50%; translate: -50% 0; width: max-content; max-width: 210px; padding: 0.4rem 0.8rem; border: 3px solid #3b0a2c; border-radius: 18px; background: #fff; color: #3b0a2c; font: 700 0.95rem/1.25 var(--font); }
+
+/* the bits you can press */
+#pranks { position: relative; z-index: 6; display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin-top: 3rem; }
+#pranks button, #game button.go { min-height: 48px; padding: 0.4rem 1.2rem; border: 4px solid #3b0a2c; border-radius: 999px; background: #fff; color: #3b0a2c; font: 700 1.05rem var(--font); cursor: pointer; box-shadow: 0 5px 0 #3b0a2c; }
+#pranks button.lick { background: repeating-linear-gradient(115deg, #ffd0dc 0 18px, #fff 18px 36px); }
+#plain { position: fixed; right: 12px; bottom: 12px; z-index: 30; min-height: 44px; padding: 0.3rem 1rem; border: 3px solid #3b0a2c; border-radius: 999px; background: #fffdf8; color: #3b0a2c; font: 600 0.95rem 'Inter', system-ui, sans-serif; cursor: pointer; }
+html:not(.wacky) #plain { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+
+/* licked the pole */
+.wacky.stuck main { animation: wobble 0.45s ease-in-out infinite; }
+.wacky.stuck section { filter: hue-rotate(80deg); }
+.falling { position: fixed; top: -180px; width: 90px; z-index: 40; pointer-events: none; animation: drop var(--d) linear forwards; }
+
+/* the sweets game */
+#game .row { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 1.4rem; align-items: end; }
+#board { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 10px; border: 5px solid #3b0a2c; border-radius: 26px; background: #5a1458; touch-action: none; }
+#board button { aspect-ratio: 1; padding: 6%; border: 0; border-radius: 26%; background: #7d2a78; cursor: pointer; transition: translate 0.18s, scale 0.18s; }
+#board button svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+#board button.on { background: #ffe14d; scale: 1.1; }
+#board button.pop { scale: 0; rotate: 180deg; transition: scale 0.24s, rotate 0.24s; }
+#board button.new { animation: fall 0.32s ease-out; }
+#board button.no { animation: shake 0.3s; }
+#totem { height: 410px; display: flex; align-items: flex-end; }
+#totem svg { width: 100%; max-height: 100%; overflow: visible; }
+#game p[aria-live] { margin-top: 1rem; font-weight: 700; min-height: 3.2em; }
+@media (max-width: 620px) {
+  .wacky .wrap { padding-inline: 1rem; }
+  .wacky .site-head { position: static; }
+  .wacky section { padding: 2.2rem 0.9rem 1.4rem; border-width: 10px; }
+  .wacky section:nth-of-type(n) { rotate: none; }
+  .walker { width: 66px; }
+  #game .row { grid-template-columns: minmax(0, 1fr); }
+  #totem { height: 210px; justify-content: center; } #totem svg { max-width: 140px; }
+}
+@keyframes bob { 50% { translate: 0 -0.12em; rotate: 5deg; } }
+@keyframes jelly { 25% { scale: 1.14 0.86; } 50% { scale: 0.9 1.12; } 75% { scale: 1.05 0.96; } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes sway { 0%, 100% { rotate: -3deg; } 50% { rotate: 4deg; } }
+@keyframes waddle { 0%, 100% { rotate: -6deg; } 50% { rotate: 6deg; } }
+@keyframes step { 0%, 100% { rotate: 24deg; } 50% { rotate: -24deg; } }
+@keyframes wobble { 0%, 100% { transform: skewX(-3deg) rotate(-1.5deg); } 50% { transform: skewX(3deg) rotate(1.5deg); } }
+@keyframes drop { to { transform: translateY(calc(100vh + 400px)) rotate(var(--r)); } }
+@keyframes fall { from { translate: 0 -120%; } }
+@keyframes shake { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
+@media (prefers-reduced-motion: reduce) { .wacky *, .wacky *::before { animation: none !important; transition: none !important; } }

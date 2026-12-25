@@ -31,11 +31,12 @@ svg{display:block;width:100%;height:auto;overflow:visible}svg [data-i],svg [data
 .one{grid-template-columns:minmax(0,1fr)}.row[aria-pressed=true] b{color:var(--me);text-decoration:underline;text-underline-offset:4px}
 .off{opacity:.22}
 /* today */
+#nextbox{background:var(--pale);padding-block:16px 18px}#nextbox b{display:block;font-size:20px;line-height:1.25;letter-spacing:-.01em}a.copy{display:inline-flex;align-items:center;text-decoration:none;color:var(--bg)}
 .day{max-width:760px}.day>section{margin:0 0 40px}.day>section:first-child{margin-top:32px}.day h2{margin-bottom:8px}.day small{color:var(--soft);font-size:14px}
 .band{background:var(--band);color:#fff;padding-block:clamp(22px,4vw,40px) 10px}.band small,.band .kick{color:var(--bandsoft)}.band a{color:#fff}
 .band h2{font-size:clamp(25px,4vw,34px);line-height:1.15;letter-spacing:-.025em;margin:4px 0 10px;text-wrap:balance}
 .model{margin-top:10px}.use{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0}.band .use{border-color:#6d978b}
-.copy{min-height:44px;padding:0 18px;margin-top:12px;border-radius:22px;background:var(--me);color:var(--bg);font-weight:500}.band .copy,.copy.save{background:none;color:inherit;border:1px solid #6d978b}.copy.save[aria-pressed=true]{background:var(--pale);border-color:var(--pale);color:var(--ink)}.band .copy.save[aria-pressed=true]{color:#12332d;background:#d6e9e2}
+.copy{min-height:44px;padding:0 18px;margin-top:12px;border-radius:22px;background:var(--me);color:var(--bg);font-weight:500}.band .copy,.copy.next{background:none;color:inherit;border:1px solid #6d978b}.copy.next[aria-pressed=true]{background:var(--pale);border-color:var(--pale);color:var(--ink)}.band .copy.next[aria-pressed=true]{color:#12332d;background:#d6e9e2}
 .listen{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 24px;border-radius:28px;text-decoration:none;background:#fff;color:#12332d;font-size:18px;font-weight:700}
 .hint{color:var(--bandsoft);font-size:14px;margin:8px 0 22px}
 .band .talk{background:none;color:#fff;border:1px solid #6d978b}.listen[aria-pressed=true] i{width:15px;height:15px;border:solid currentColor;border-width:0 5px}
@@ -85,8 +86,8 @@ summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border
 <p id="m" role="alert"></p>
 </form></div>
 <div id="app" hidden>
-<header class="in head"><h1 id="title"></h1><nav class="pills" aria-label="Views"><a class="pill" href="#today" data-v="today">Today</a><a class="pill" href="#saved" data-v="saved">Saved</a><a class="pill" href="#system" data-v="system">System</a><button class="pill" id="out">Lock</button></nav></header>
-<main><div id="today"></div><div id="saved" hidden></div><div id="system" hidden></div></main>
+<header class="in head"><h1 id="title"></h1><nav class="pills" aria-label="Views"><a class="pill" href="#today" data-v="today">Today</a><a class="pill" href="#system" data-v="system">System</a><button class="pill" id="out">Lock</button></nav></header>
+<main><div id="today"></div><div id="system" hidden></div></main>
 </div>
 <script>{
 const LOCK={"s":"BbTSJeZDBNDOXZtFa4u21g==","v":"MhyN/ER8JIK2DKLE","n":1000000,"d":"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"};
@@ -128,29 +129,22 @@ const where=f=>(f.subjects||[]).map(s=>s.replace('Other: ','')).join(' + ');
 const whose={others:'From others',claude:'From Claude',me:'Mine'};
 const learn=f=>f.model?`<p class="model"><b>Model to reuse.</b> ${esc(f.model)}</p>`:'';
 const why=f=>`${f.opens?`<p><b>What it opens up.</b> ${esc(f.opens)}</p>`:''}<p><b>${esc(cap(f.certainty))} certainty.</b> ${esc(f.why)}</p>${f.source?`<p><a href="${href(f.source.url)}">${esc(f.source.name)}</a>, ${nice(f.source.published)}</p>`:''}`;
-// Saved ideas: only ids and days are kept on this device. The words stay locked in each day's file.
-const CARDS={},DAYS={},kept=()=>{try{return JSON.parse(localStorage.getItem('saved'))||{}}catch{return{}}};
-const add=T=>[...T.frontiers,...T.ideas].forEach(f=>CARDS[f.id]={...f,day:T.date,max:T.measures.length*2});
-const save=f=>{const on=f.id in kept();return`<button class="copy save" data-s="${esc(f.id)}" aria-pressed="${on}">${on?'Saved':'Save'}</button>`};
-const act=f=>`<div class="use">${f.try?`<small>Try it with AI</small><p>${esc(f.try)}</p>`:''}<div class="pills"><button class="copy" data-c="${esc(f.id)}">Copy for Claude</button>${save(f)}</div></div>`;
-const count=()=>{const n=Object.keys(kept()).length;$('[data-v=saved]').textContent='Saved'+(n?' '+n:'')};
-document.addEventListener('click',async e=>{const c=e.target.closest('[data-c]'),v=e.target.closest('[data-s]');
+// One idea at a time to try next. Only its id and title stay on this device. Cool ideas (6 of 8 or more) are saved in Talk ideas.
+const CARDS={},DAYS={},TALK='https://claude.ai/artifact/UZYVGyYLUSiZw8Cv9ReBN2',picked=()=>{try{return JSON.parse(localStorage.getItem('next'))}catch{return null}};
+const add=T=>[...T.frontiers,...T.ideas].forEach(f=>CARDS[f.id]={...f,max:T.measures.length*2});
+const tryIt=f=>{if(f.value<(CARDS[f.id]?.max||8)*.75)return'';const on=picked()?.id==f.id;return`<button class="copy next" data-n="${esc(f.id)}" aria-pressed="${on}">${on?'Trying next':'Try this next'}</button>`};
+const showNext=()=>{const p=picked(),b=$('#nextbox');if(!b)return;b.hidden=!p;if(p)b.innerHTML=`<div class="in day"><small>Trying this next</small><b>${esc(p.title)}</b><div class="pills"><a class="copy" href="${TALK}#next-${encodeURIComponent(p.id)}" target="_blank" rel="noopener">See what it changes</a><button class="copy next" data-n="">Clear</button></div></div>`;document.querySelectorAll('[data-n]').forEach(e=>{if(!e.dataset.n)return;const on=e.dataset.n==p?.id;e.setAttribute('aria-pressed',on);e.textContent=on?'Trying next':'Try this next'})};
+const act=f=>`<div class="use">${f.try?`<small>Try it with AI</small><p>${esc(f.try)}</p>`:''}<div class="pills"><button class="copy" data-c="${esc(f.id)}">Copy for Claude</button>${tryIt(f)}</div></div>`;
+document.addEventListener('click',async e=>{const c=e.target.closest('[data-c]'),v=e.target.closest('[data-n]');
  if(c){const f=CARDS[c.dataset.c];try{await navigator.clipboard.writeText(`${f.title}\n${f.what}\n${f.model?'Model to reuse: '+f.model+'\n':''}${f.source?'Source: '+f.source.url+'\n':''}\nHelp me try this${f.try?': '+f.try:'.'}`);c.textContent='Copied'}catch{c.textContent='Couldn’t copy'}setTimeout(()=>c.textContent='Copy for Claude',2000)}
- if(v){const id=v.dataset.s,k=kept();id in k?delete k[id]:k[id]=CARDS[id].day;try{localStorage.setItem('saved',JSON.stringify(k))}catch{v.textContent='Couldn’t save';return}
-  document.querySelectorAll('[data-s]').forEach(b=>{const on=b.dataset.s in k;b.setAttribute('aria-pressed',on);b.textContent=on?'Saved':'Save'});count()}});
-async function savedView(root){
- const k=kept(),ids=Object.keys(k);
- await Promise.all([...new Set(ids.filter(id=>!CARDS[id]).map(id=>k[id]))].map(async d=>{try{add(DAYS[d]??=await read(d+'.json'))}catch{}}));
- const L=ids.map(id=>CARDS[id]).filter(Boolean).sort((a,b)=>b.value/b.max-a.value/a.max||(b.wow||0)-(a.wow||0));
- root.innerHTML=`<div class="in day"><section><p class="sub">${L.length?'Coolest first. Kept on this device only.':'Nothing saved yet. Tap Save on any idea and it shows up here, coolest first.'}</p>${L.length<ids.length?`<p class="sub">${ids.length-L.length} couldn’t load. Check your connection.</p>`:''}<div class="list">${L.map((f,i)=>`<details><summary><span><small>${i+1}. ${f.value} of ${f.max}${where(f)?' · '+esc(where(f)):''}</small>${esc(f.title)}</span></summary><div class="body"><p>${esc(f.what)}</p>${learn(f)}${act(f)}${why(f)}</div></details>`).join('')}</div></section></div>`;
-}
+ if(v){const id=v.dataset.n,on=id&&picked()?.id!=id;try{on?localStorage.setItem('next',JSON.stringify({id,title:CARDS[id].title})):localStorage.removeItem('next')}catch{v.textContent='Couldn’t save';return}showNext();if(on)scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
 function todayView(T,root,dates,go){
  const F=T.frontiers,max=T.measures.length*2,fl=T.flow,top=F.find(f=>f.id==T.pick)||F[0];
  const rest=F.filter(f=>f!==top);
  add(T);
- const idea=o=>`<li><b>${o.source?`<a href="${href(o.source.url)}">${esc(o.title)}</a>`:esc(o.title)}</b><p>${esc(o.what)}</p><small>${[whose[o.from],o.value+' of '+max,cap(o.certainty)+' certainty'].filter(Boolean).map(esc).join(' · ')}</small><br>${save(o)}</li>`;
+ const idea=o=>`<li><b>${o.source?`<a href="${href(o.source.url)}">${esc(o.title)}</a>`:esc(o.title)}</b><p>${esc(o.what)}</p><small>${[whose[o.from],o.value+' of '+max,cap(o.certainty)+' certainty'].filter(Boolean).map(esc).join(' · ')}</small><br>${tryIt(o)}</li>`;
  const more=T.ideas.slice(3);
- root.innerHTML=`${top?`<section class="band"><div class="in day"><div class="pills"><button class="listen" id="play" aria-pressed="false" hidden><i></i><span></span></button><a class="listen talk" id="listen" href="https://claude.ai/artifact/UZYVGyYLUSiZw8Cv9ReBN2" target="_blank" rel="noopener">Talk to Claude</a></div><p class="kick" style="margin-top:22px">Start here · ${esc(where(top))}</p><h2>${esc(top.title)}</h2><p>${esc(top.what)}</p>${learn(top)}${act(top)}<details><summary>Why it matters and source</summary><div class="body">${why(top)}</div></details></div></section>`:''}
+ root.innerHTML=`<section id="nextbox" hidden></section>${top?`<section class="band"><div class="in day"><div class="pills"><button class="listen" id="play" aria-pressed="false" hidden><i></i><span></span></button><a class="listen talk" id="listen" href="https://claude.ai/artifact/UZYVGyYLUSiZw8Cv9ReBN2" target="_blank" rel="noopener">Talk to Claude</a></div><p class="kick" style="margin-top:22px">Start here · ${esc(where(top))}</p><h2>${esc(top.title)}</h2><p>${esc(top.what)}</p>${learn(top)}${act(top)}<details><summary>Why it matters and source</summary><div class="body">${why(top)}</div></details></div></section>`:''}
  <div class="in day">
  ${T.tip?`<section><h2>Quick tip</h2><p><b>${esc(T.tip.title)}</b></p><p>${esc(T.tip.what)}</p></section>`:''}
  ${T.ideas.length?`<section><h2>Top ideas</h2><ol class="ideas">${T.ideas.slice(0,3).map(idea).join('')}</ol>${more.length?`<details><summary>${more.length} more idea${more.length>1?'s':''}</summary><ol class="ideas" start="4">${more.map(idea).join('')}</ol></details>`:''}</section>`:''}
@@ -158,7 +152,7 @@ function todayView(T,root,dates,go){
  <section class="list"><details id="scan"><summary>How today was chosen</summary><div class="body"><p>${fl.found?`${fl.found.toLocaleString()} found, ${fl.screened.toLocaleString()} new headlines read, ${fl.assessed.toLocaleString()} opened and checked, ${fl.kept.toLocaleString()} kept.`:'No new scan this day. These are the best from the library.'}</p>${fl.found&&Object.keys(fl.reasons).length?`<p>Left out after checking: ${Object.entries(fl.reasons).map(([r,n])=>`${esc(r[0].toLowerCase()+r.slice(1))} (${n})`).join(', ')}.</p>`:''}<p>Ranked by ${T.measures.map(m=>esc(m.name.toLowerCase())).join(', ')}, 0 to 2 each. Certainty is judged separately.</p>
  <p><input class="field" id="find" type="search" placeholder="Filter ${T.scanned.length.toLocaleString()} headlines" aria-label="Filter headlines"></p><ul id="all"></ul></div></details></section>
  ${dates.length>1?`<p><label>Another day <select class="field" id="day">${dates.map(d=>`<option value="${d}"${d==T.date?' selected':''}>${nice(d)}</option>`).join('')}</select></label></p>`:''}</div>`;
- const q=x=>root.querySelector(x);
+ showNext();const q=x=>root.querySelector(x);
  root.onclick=e=>{
   if(e.target.closest('#play')){player.paused?player.play().catch(()=>{}):player.pause();return}
   };
@@ -178,7 +172,7 @@ const unlock=async pw=>{const k=await sub.importKey('raw',new TextEncoder().enco
  return sub.importKey('pkcs8',await sub.decrypt({name:A,iv:un(LOCK.v)},key,un(LOCK.d)),{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt'])};
 let KEY;const get=async f=>{const r=await fetch('data/'+f,{cache:'no-cache'});if(!r.ok)throw Error(f+' '+r.status);return r.json()};
 const read=async f=>{const x=await get(f),k=await sub.importKey('raw',await sub.decrypt({name:'RSA-OAEP'},KEY,un(x.k)),A,false,['decrypt']);return JSON.parse(new TextDecoder().decode(await sub.decrypt({name:A,iv:un(x.v)},k,un(x.d))))};
-let T,dates=[],date;const title=()=>{const h=location.hash.slice(1),v=['saved','system'].includes(h)?h:'today';for(const x of['today','saved','system'])$('#'+x).hidden=x!=v;if(v=='saved')savedView($('#saved'));count();document.querySelectorAll('[data-v]').forEach(a=>a.dataset.v==v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#title').textContent=v=='system'?'My system':v=='saved'?'Saved ideas':date==new Date().toLocaleDateString('en-CA')?'Today’s ideas':'Ideas for '+nice(date,{weekday:'long',month:'short',day:'numeric'});document.title=$('#title').textContent};
+let T,dates=[],date;const title=()=>{const h=location.hash.slice(1),v=h=='system'?h:'today';for(const x of['today','system'])$('#'+x).hidden=x!=v;document.querySelectorAll('[data-v]').forEach(a=>a.dataset.v==v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#title').textContent=v=='system'?'My system':date==new Date().toLocaleDateString('en-CA')?'Today’s ideas':'Ideas for '+nice(date,{weekday:'long',month:'short',day:'numeric'});document.title=$('#title').textContent};
 const go=async d=>{T=DAYS[d]??=await read(d+'.json');date=d;todayView(T,$('#today'),dates,go);title()};
 const open=async()=>{dates=(await get('index.json')).days;const sys=await read('system.json');await go(dates[0]);$('#lock').hidden=true;$('#app').hidden=false;systemView(sys,$('#system'));title()};
 addEventListener('hashchange',()=>{if(!$('#app').hidden){title();scrollTo(0,0)}});

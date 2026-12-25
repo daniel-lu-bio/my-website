@@ -103,7 +103,7 @@ function systemView(D,root){
  D.items.forEach((o,i)=>{if(o.a!=null&&o.b==null){const[x,y]=pt(o.a,184);s+=`<g data-i="${i}"><circle cx="${x}" cy="${y}" r="21" fill="transparent"/><circle class="d" cx="${x}" cy="${y}" r="9" fill="var(--ink)" stroke="var(--bg)" stroke-width="3"/></g>`}});
  [[12,0],[18,1],[24,2],[6,3]].forEach(([h,k])=>{const[x,y]=pt(h,k%2?92:108);s+=`<text x="${x}" y="${y}">${esc(D.marks[k])}</text>`});
  s+=`<g id="hand"><path d="M210 40v52" stroke="var(--now)" stroke-width="4" stroke-linecap="round"/></g>`;
- root.innerHTML=`<div class="in"><p class="sub" style="margin-bottom:16px">${esc(D.sub)}</p><div class="pills" role="group" aria-label="Areas of life">${Object.keys(D.areas).map(a=>`<button class="pill" data-a="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+ root.innerHTML=`<div class="in"><p class="sub" style="margin-bottom:16px">${esc(D.sub)}</p><p style="margin-bottom:18px"><a class="pill" style="background:var(--me);color:var(--bg);font-weight:500" href="https://claude.ai/artifact/V246Af8uV5Vd1NY4p4pua4" target="_blank" rel="noopener">See the picture guide</a></p><div class="pills" role="group" aria-label="Areas of life">${Object.keys(D.areas).map(a=>`<button class="pill" data-a="${esc(a)}">${esc(a)}</button>`).join('')}</div>
  <div class="map"><div class="dial"><svg id="dial" viewBox="0 0 420 420" aria-hidden="true">${s}</svg><div id="mid"><div><small></small><b></b></div></div></div>
  <section><h2>Every day</h2><h3><i></i>Claude</h3>${list('dc')}<h3><i class="m"></i>Me</h3>${list('dm')}</section><section><h2>Every week</h2>${list('w')}</section>
  <section><h2>Tools</h2>${list('t')}<div class="links">${D.pages.length?`<h3>${esc(D.pagesTitle)}</h3>`+D.pages.map(p=>`<a href="${href(p[1])}">${esc(p[0])}</a>`).join(''):''}</div><h3>Only I can</h3><p class="sub">${esc(D.only)}</p></section></div>
@@ -147,11 +147,10 @@ async function savedView(root){
 function todayView(T,root,dates,go){
  const F=T.frontiers,max=T.measures.length*2,fl=T.flow,top=F.find(f=>f.id==T.pick)||F[0];
  const rest=F.filter(f=>f!==top);
- const ask=top&&`Talk me through these ideas like a friend. Keep it to about a minute, in short spoken sentences with no lists. Then ask which one I want to try, and help me start.\n\nTop pick: ${top.title}. ${top.what}${top.model?' Model to reuse: '+top.model:''} Try it: ${top.try}\n\nTop ideas:\n${T.ideas.slice(0,3).map(o=>`- ${o.title}. ${o.what}`).join('\n')}`;
  add(T);
  const idea=o=>`<li><b>${o.source?`<a href="${href(o.source.url)}">${esc(o.title)}</a>`:esc(o.title)}</b><p>${esc(o.what)}</p><small>${[whose[o.from],o.value+' of '+max,cap(o.certainty)+' certainty'].filter(Boolean).map(esc).join(' · ')}</small><br>${save(o)}</li>`;
  const more=T.ideas.slice(3);
- root.innerHTML=`${top?`<section class="band"><div class="in day"><div class="pills"><button class="listen" id="play" aria-pressed="false" hidden><i></i><span></span></button><a class="listen talk" id="listen" href="https://claude.ai/new?q=${encodeURIComponent(ask)}" target="_blank" rel="noopener">Talk to Claude</a></div><p class="hint">Talk to Claude opens a chat with today’s ideas. If the box is empty, paste.</p><p class="kick">Start here · ${esc(where(top))}</p><h2>${esc(top.title)}</h2><p>${esc(top.what)}</p>${learn(top)}${act(top)}<details><summary>Why it matters and source</summary><div class="body">${why(top)}</div></details></div></section>`:''}
+ root.innerHTML=`${top?`<section class="band"><div class="in day"><div class="pills"><button class="listen" id="play" aria-pressed="false" hidden><i></i><span></span></button><a class="listen talk" id="listen" href="https://claude.ai/artifact/UZYVGyYLUSiZw8Cv9ReBN2" target="_blank" rel="noopener">Talk to Claude</a></div><p class="kick" style="margin-top:22px">Start here · ${esc(where(top))}</p><h2>${esc(top.title)}</h2><p>${esc(top.what)}</p>${learn(top)}${act(top)}<details><summary>Why it matters and source</summary><div class="body">${why(top)}</div></details></div></section>`:''}
  <div class="in day">
  ${T.tip?`<section><h2>Quick tip</h2><p><b>${esc(T.tip.title)}</b></p><p>${esc(T.tip.what)}</p></section>`:''}
  ${T.ideas.length?`<section><h2>Top ideas</h2><ol class="ideas">${T.ideas.slice(0,3).map(idea).join('')}</ol>${more.length?`<details><summary>${more.length} more idea${more.length>1?'s':''}</summary><ol class="ideas" start="4">${more.map(idea).join('')}</ol></details>`:''}</section>`:''}
@@ -160,8 +159,7 @@ function todayView(T,root,dates,go){
  <p><input class="field" id="find" type="search" placeholder="Filter ${T.scanned.length.toLocaleString()} headlines" aria-label="Filter headlines"></p><ul id="all"></ul></div></details></section>
  ${dates.length>1?`<p><label>Another day <select class="field" id="day">${dates.map(d=>`<option value="${d}"${d==T.date?' selected':''}>${nice(d)}</option>`).join('')}</select></label></p>`:''}</div>`;
  const q=x=>root.querySelector(x);
- root.onclick=e=>{const l=e.target.closest('#listen');
-  if(l){navigator.clipboard?.writeText(ask).catch(()=>{});return}
+ root.onclick=e=>{
   if(e.target.closest('#play')){player.paused?player.play().catch(()=>{}):player.pause();return}
   };
  // The recording is locked like the rest of the page. It loads ahead, so it plays on the first tap.

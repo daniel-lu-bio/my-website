@@ -5,12 +5,17 @@ const $ = s => document.querySelector(s), pick = a => a[Math.floor(Math.random()
 const el = (tag, props = {}, html = '') => Object.assign(document.createElement(tag), props, html && { innerHTML: html });
 const wacky = root.classList.contains('wacky');
 
-// A shared link ending in ?plain opens the normal version and keeps it for the other pages.
-if (/^\?(plain|snow)$/.test(location.search)) try { localStorage.setItem('plain', location.search === '?plain' ? '1' : '0'); } catch {}
-// One button on every page switches between the two versions, and the browser remembers it.
-const swap = el('button', { id: 'plain', type: 'button', textContent: wacky ? 'Normal version, please' : 'Bring back the snowmen' });
-swap.onclick = () => { try { localStorage.setItem('plain', wacky ? '1' : '0'); } catch {} location.href = location.pathname + (wacky ? '?plain' : '?snow'); };
-document.body.append(swap);
+// The normal site is what everyone sees. The holiday one is a secret: type "snow", or tap "San Jose, California" three
+// times on the home page, or open a link ending in ?snow. It lasts until the button is pressed or the tab is closed.
+const go = on => { try { on ? sessionStorage.setItem('snow', '1') : sessionStorage.removeItem('snow'); } catch {} location.href = location.pathname + (on ? '?snow' : '?plain'); };
+if (wacky) {
+  const out = el('button', { id: 'plain', type: 'button', textContent: 'Normal version, please' });
+  out.onclick = () => go(false); document.body.append(out);
+} else {
+  let typed = '', taps = [];
+  addEventListener('keydown', e => { if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return; typed = (typed + e.key.toLowerCase()).slice(-4); if (typed === 'snow') go(true); });
+  $('.tagline')?.addEventListener('click', e => { taps = [...taps.filter(t => e.timeStamp - t < 1500), e.timeStamp]; if (taps.length >= 3) go(true); });
+}
 
 // ---------- drawings ----------
 const INK = '#3b0a2c';

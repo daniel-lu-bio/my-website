@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; media-src blob:; base-uri 'none'; form-action 'self'">
 <title>Private page</title>
+<meta name="apple-mobile-web-app-title" content="Home base">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap">
 <!-- What this page shows is encrypted. The files beside it can't be read without the password. -->
 <style>
@@ -48,23 +49,10 @@ summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border
 .body{padding:2px 0 18px}.body>p+p{margin-top:10px}
 #all{margin:12px 0 0;padding:0;list-style:none;font-size:15px}#all li{padding:6px 0}#all small{display:block}
 .field{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px;max-width:100%}
-/* system */
-.map{display:grid;gap:30px 36px;padding-top:22px}
-.dial{position:relative;max-width:460px;width:100%;margin:0 auto;align-self:start;container-type:inline-size}
-.dial text{fill:var(--soft);font-size:14px;text-anchor:middle;dominant-baseline:middle;pointer-events:none}.sel text{opacity:0}
-#mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}#mid div{width:clamp(130px,42cqw,180px)}
-#mid small{display:block;color:var(--soft);font-size:14px}#mid b{display:block;font-size:19px;line-height:1.2;letter-spacing:-.02em;margin-top:2px}
-.links a{display:flex;min-height:44px;align-items:center;border-top:1px solid var(--line);text-decoration:none}.links a:hover{text-decoration:underline}
-.loop{display:grid;gap:26px;margin:10px 0 4px}
-.loop button{position:relative;border:1px solid var(--line);border-radius:14px;padding:13px 16px;min-height:64px;display:grid;align-content:start}.loop b{display:block;font-weight:500}.loop small{color:var(--soft);font-size:14px}
-.loop button.m{background:var(--me);border-color:var(--me);color:var(--bg)}.loop button.m small{color:inherit}
-.loop button+button::before{content:"";position:absolute;left:50%;top:-20px;width:9px;height:9px;margin-left:-5px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.loop button[aria-pressed=true]{outline:3px solid var(--now)}
-#system{display:flex;flex-direction:column;flex:1}#system>.in{width:100%;flex:1}#say{position:sticky;bottom:0;z-index:2;margin-top:26px;background:var(--bar);color:var(--barink);padding-block:14px calc(14px + env(safe-area-inset-bottom,0px));min-height:76px;display:flex;align-items:center}#say p{width:100%}
-@media(min-width:660px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}.dial{position:sticky;top:20px}}
-@media(min-width:820px){.loop{grid-template-columns:repeat(5,minmax(0,1fr))}.loop button+button::before{left:-18px;top:50%;margin:-5px 0 0;transform:rotate(-45deg)}}
-@media(min-width:1080px){.map{grid-template-columns:minmax(0,1.6fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.8fr)}}
-@media(min-width:1080px) and (pointer:fine){.map .row,.links a{min-height:36px;padding-block:5px}}
+/* home */
+.board{display:block;position:relative;border-radius:24px;overflow:hidden;text-decoration:none;height:190px;margin-top:4px}.board svg{position:absolute;inset:0;height:190px}.board span{position:absolute;left:20px;top:16px}.board b{display:block;font-size:26px;letter-spacing:-.02em;line-height:1.15}.board em{font-style:normal;font-size:16px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.tiles a{border-radius:22px;padding:16px;text-decoration:none;display:flex;flex-direction:column;min-height:200px}.tiles a:last-child{grid-column:1/-1;min-height:0}@media(min-width:660px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles a:last-child{grid-column:span 2}}
+.tiles svg{height:104px;margin-bottom:10px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}.tiles .f{fill:currentColor}.tiles .f2{fill:currentColor;fill-opacity:.55;stroke:none}.tiles .h{fill:#ffd23f;stroke:none}.tiles b{font-size:19px;line-height:1.2}.tiles span{font-size:15px;line-height:1.35;opacity:.9;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 <style>
 [hidden]{display:none!important}#app,main{display:flex;flex-direction:column;flex:1}#app{min-height:100vh;min-height:100dvh}
@@ -86,8 +74,8 @@ summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border
 <p id="m" role="alert"></p>
 </form></div>
 <div id="app" hidden>
-<header class="in head"><h1 id="title"></h1><nav class="pills" aria-label="Views"><a class="pill" href="#today" data-v="today">Today</a><a class="pill" href="#system" data-v="system">System</a><button class="pill" id="out">Lock</button></nav></header>
-<main><div id="today"></div><div id="system" hidden></div></main>
+<header class="in head"><h1 id="title"></h1><nav class="pills" aria-label="Views"><a class="pill" href="#home" data-v="home">Home</a><a class="pill" href="#today" data-v="today">Ideas</a><button class="pill" id="out">Lock</button></nav></header>
+<main><div id="home"></div><div id="today" hidden></div></main>
 </div>
 <script>{
 const LOCK={"s":"BbTSJeZDBNDOXZtFa4u21g==","v":"MhyN/ER8JIK2DKLE","n":1000000,"d":"ZVFZ0xu1hWZ3vJP2HuHUT/WDFp+zjxL3FGezXzGGOrADSKOb3+5ZEj1e9qxafoS1fSk+O162IttAuPGwJs37sdGD6sB+w7nzv2IcSQGKR52Aa1opqjhA5nk+MNFSHB2L2O4hOjiHxHbpIgYc3+P3xjBlBelu9oadJL6gSPDUQWh3zwKszVQlhEK77gq+t0KYLbDuNmeZjG+jf0hZEs8fxlWwxX8OrPizEq6E9OaZ6Pb2v2qOoZWCH6pSP3FcAASUySgJqS1glZQ28ByPiU0QR+VASCmAW5we6clGHkEyZLCXeGmifN5xXMEpXym5jnqAaAXVBzOWrEZdeC6yzsL3mUM9uEPe8uu1bnBHzkApP7A+31u93GRUQe8aFi09Mr85MyJh467qCtw9uX8qj4wZEHTdE19xr1jYzT2JBa21zkU2P8X58ot3ZLodsGaSvNyIjMb4dafV3qgbj7Lpf1rfxHpJufvGMl5rzLLknW4/gTvkYeg/g8cwrMikyjVjUmA74BWvMcQxJh+ee5ZXVjTynECKqzG24zb7pbIFKPouhBQMZR5a98wRQMivwf2R34Dkwb0HldHj3w0pM0gy7MzVSyekTz/9Ds56TzB5fwqISlXUnLOl9frHKcNx+kbPja9OV0eQK31UUqqLi4F80D73M8bYPE6T736PzXJoyy54qwov6Sm1DQkrSArJZ4gdLcoDesJwXQqCcRB32r2DOafEQVzeAvGsoMHZ94Wp61V8+2E3YFQVLmvSxWVmD0WOu7o7eunFcB8Uy1RdJ5pR+to1Wbf0wZDycjMC0bPZNizO7epFQx/eICLxJcGzrD91sUZxkamrIhBCGdZw4oq06G+Ybp3O1DU1OiTbLgXDhVRHk6zjGEAT8XTWFECOvT1SeZGcyIJFMrGgsB10P7KldbybjjGoRMHXHfZCFjNtBKycj34sfPAXKxkAqdAPvAN17yAim7J2X6Psx7VQL8Ufgaw7mtFMCkXEkJK4FGfgMtBUzGZ9ESGoAC1T/bSiHlhc+ioUqBXUGBf4xKrDuJTQiZGD/WLHiVdzm1t6TwAQ/DvVgUZx5Yup7Y/b4wR4BOpIf/s+JuWs0VcNTNVwlaO8ZD6WB+3a5pqnZnv+fJcuvS2N5YgRXJ8U23yIqHjL7hNOuc6MPayC0Ju7D4W3QcC6/wFKC8E5lGNJElO41NGIgkmW2AeoJ/FGjNYRP6VSwmYhhnPL5LmZnf6Ug4Tp0tFC5f6ybVSjgfZUJ4ol4jVhu7/7Al/1tilC6j1/BaAYpX5L/sx+yHrnDrEhj8HI2E1IldhDzc/ixiTad1b1r8Yl6SP1ar3jPoXMpcWfLKT7OBgNKFbXNprjQHKWktcYn/MSdPKFMGD3r7blfGIG2lPy3XoRm6IkSjbt6ODVvaatG0K2gYp6LVmSfq3i0OLUPE24ubwrh56z8YIk9mVFaVaWi5jZhCA1haClOw53ZQ7E20DCx4mUPhmP/f+KBSm7kqkVj8mGS1h2RRCyTlRJFOoN4Jz2b5VYWhnPzgUgHaHoWz7ld41WZi/snzxo2fLyJb1zo6oWi6cVE849lcx84RF9+EDXiBRBSkzB11I92GRiQ2mPJO0/TcB0ohMGzHmvpoOIw2gVcl4iSa7/9sXPZURqhUNaFxPRdtd6xpQA9Xz0f49ghDZ97DjuRnObJLwKNS5TcYbVIT4c/AZXT4OZAiR7hJZYuFMTa9VyR1eRjnJu8KKGO8+ODTg+VDeqR4B6P+JuKUvLts6EVNxsYEOtQ83rxA7bvRdxsmii5+80aliHlYMR549JKUlx7DT0SZ6ttE60+UzJqGbYobgH1i659IZ9bIgJb+rxu+3UPyayoWmwxTGMhmBhqNp4AFHRADdANX62lFd3AfVRfSGmtTrPLEIaXdXPh2HEfY8XRjk8uYQ97nG6W/u6Iu197ioe7Wvln8vNEouzM6gLH4GqN6jcdrBIDKxeK4Jt4lt8y5xaisqSUa45Z7gRjAwndGmKoX90uBJ1G6FVOsp0lFX+A3kaIHIYXT06F8oJVfp+Nn2ru3BQ0Xyij20KVt8Sig1RYtPOsXUtU5okCzP+7PrdlXv6R1D1UpDfyNWCVr3l20COozz0TqCiD9N/bvDi9mHnv0e39YPyVcmFs0dCe/HIIlBt7AuiaMX/Fa5c4cqOfEbkU1eIiQf5snnIUgzszodJFZwgPSqA0dK3MoUVzRwTzJ/pXrDcApO3WIELa3h1OGU8eDhQnursIEGgrYOPulXXpHCVeAvxgtpFx6Fq2MRKYcaQfqnOlI9YrsHmiAwoIAY/2waOg5AEyD7Y5dUksRfirHvP3xqTN5y8ctdGfhUrTidp+4sa/G0ZJBVAmvlVPdjYGzN+Q4vPVHAHrQobNDXhiFK18vZMdLrKRtye0GfQnaYx6ByaHYB5g2Z7"};
@@ -95,33 +83,25 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
 const polar=(c,deg,r)=>{const a=deg*Math.PI/180;return[+(c+r*Math.sin(a)).toFixed(1),+(c-r*Math.cos(a)).toFixed(1)]};
 const nice=(d,o)=>{const[y,m,x]=String(d).split('-').map(Number);return new Date(y,(m||1)-1,x||1).toLocaleDateString('en-US',x?o||{month:'short',day:'numeric',year:'numeric'}:m?{month:'short',year:'numeric'}:{year:'numeric'})};
 
-function systemView(D,root){
- const C=210,pt=(h,r)=>polar(C,(h-12)*15,r),arc=(a,b,r)=>{const[x,y]=pt(a+.07,r),[u,v]=pt(b-.07,r);return`M${x} ${y}A${r} ${r} 0 ${b-a>12?1:0} 1 ${u} ${v}`};
- const row=(o,i)=>`<button class="row${o.t?'':' one'}${o.k=='core'?' core':''}" data-i="${i}">${o.t?`<span>${esc(o.t)}</span>`:''}<b>${esc(o.n)}${o.k&&o.k!='core'?` <em>${esc(o.k)}</em>`:''}</b></button>`,list=g=>D.items.map((o,i)=>o.g==g?row(o,i):'').join('');
- const col={core:'--me',bonus:'--pale',night:'--night'};
- let s=`<circle cx="210" cy="210" r="184" fill="none" stroke="var(--line)" stroke-width="1.5"/>`;
- D.items.forEach((o,i)=>{if(o.b!=null)s+=`<path data-i="${i}" d="${arc(o.a,o.b,146)}" fill="none" stroke="var(${col[o.c]||'--rest'})" stroke-width="40"/>`});
- D.items.forEach((o,i)=>{if(o.a!=null&&o.b==null){const[x,y]=pt(o.a,184);s+=`<g data-i="${i}"><circle cx="${x}" cy="${y}" r="21" fill="transparent"/><circle class="d" cx="${x}" cy="${y}" r="9" fill="var(--ink)" stroke="var(--bg)" stroke-width="3"/></g>`}});
- [[12,0],[18,1],[24,2],[6,3]].forEach(([h,k])=>{const[x,y]=pt(h,k%2?92:108);s+=`<text x="${x}" y="${y}">${esc(D.marks[k])}</text>`});
- s+=`<g id="hand"><path d="M210 40v52" stroke="var(--now)" stroke-width="4" stroke-linecap="round"/></g>`;
- root.innerHTML=`<div class="in"><p class="sub" style="margin-bottom:16px">${esc(D.sub)}</p><p style="margin-bottom:18px"><a class="pill" style="background:var(--me);color:var(--bg);font-weight:500" href="https://claude.ai/artifact/V246Af8uV5Vd1NY4p4pua4" target="_blank" rel="noopener">See the picture guide</a></p><div class="pills" role="group" aria-label="Areas of life">${Object.keys(D.areas).map(a=>`<button class="pill" data-a="${esc(a)}">${esc(a)}</button>`).join('')}</div>
- <div class="map"><div class="dial"><svg id="dial" viewBox="0 0 420 420" aria-hidden="true">${s}</svg><div id="mid"><div><small></small><b></b></div></div></div>
- <section><h2>Every day</h2><h3><i></i>Claude</h3>${list('dc')}<h3><i class="m"></i>Me</h3>${list('dm')}</section><section><h2>Every week</h2>${list('w')}</section>
- <section><h2>Tools</h2>${list('t')}<div class="links">${D.pages.length?`<h3>${esc(D.pagesTitle)}</h3>`+D.pages.map(p=>`<a href="${href(p[1])}">${esc(p[0])}</a>`).join(''):''}</div><h3>Only I can</h3><p class="sub">${esc(D.only)}</p></section></div>
- <section style="padding-top:34px"><h2>How new ideas reach me</h2><p class="sub">It runs every night. What I use shapes what comes next.</p><div class="loop">${D.items.map((o,i)=>o.g=='l'?`<button data-i="${i}" class="${o.me?'m':''}"><b>${esc(o.n)}</b><small>${esc(o.t)}</small></button>`:'').join('')}</div></section></div>
- <div id="say" role="status"><div class="in" style="width:100%"><p></p></div></div>`;
- let area=null,pick=null;const q=x=>root.querySelector(x),qa=x=>root.querySelectorAll(x);
- const now=()=>{const d=new Date();return d.getHours()+d.getMinutes()/60},at=h=>D.items.find(o=>o.b!=null&&((h>=o.a&&h<o.b)||(h+24>=o.a&&h+24<o.b)));
- const show=()=>{const o=pick!=null?D.items[pick]:null,h=now(),n=at(h),t=new Date(),wk=t.getDay()%6!==0&&!/^(12\/25|1\/1|7\/4)\//.test(t.toLocaleDateString('en-US'));
-  qa('[data-i]').forEach(e=>{const i=+e.dataset.i,x=D.items[i];e.classList.toggle('off',!!area&&x.s!='all'&&!(x.s||[]).includes(area));
-   if(e.tagName=='BUTTON')e.setAttribute('aria-pressed',i===pick);else if(e.tagName=='path')e.setAttribute('stroke-width',i===pick?52:40);else e.querySelector('.d').setAttribute('r',i===pick?14:9)});
-  qa('[data-a]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.a===area));
-  q('#dial').classList.toggle('sel',!!(o||area));q('#hand').setAttribute('transform',`rotate(${(h-12)*15} 210 210)`);
-  q('#mid small').textContent=o?(o.t||'Tool'):area?'Area':'Now, '+t.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
-  q('#mid b').textContent=o?o.n:area||(n?(n.wd&&!wk?D.free:n.n):D.free);q('#say p').textContent=o?o.d:area?D.areas[area]:D.hint};
- root.addEventListener('click',e=>{const i=e.target.closest('[data-i]'),a=e.target.closest('[data-a]');if(i){const v=+i.dataset.i;pick=pick===v?null:v}else if(a){area=area===a.dataset.a?null:a.dataset.a;pick=null}else return;show()});
- show();setInterval(show,30000)
+// Home: one picture tile for each page. The live pages open in Claude, because ticks, talking, and saving only work there.
+const ART={
+ people:'<circle cx="80" cy="58" r="46"/><circle cx="80" cy="58" r="27"/><circle class="f" cx="80" cy="58" r="8"/><circle class="h" cx="107" cy="58" r="8"/><circle class="f2" cx="66" cy="35" r="6"/><circle class="f2" cx="47" cy="90" r="6"/><circle class="f2" cx="112" cy="25" r="6"/>',
+ ideas:'<path d="M62 82h36M66 94h28M60 70a29 29 0 1 1 40 0c-3 3-4 6-4 12H64c0-6-1-9-4-12z"/><path d="M80 4v0M30 48h-9M139 48h-9M43 14l-6-6M117 14l6-6"/>',
+ talk:'<rect x="66" y="10" width="28" height="52" rx="14"/><path d="M50 48a30 30 0 0 0 60 0M80 78v20M62 98h36"/>',
+ play:[0,1,2,3].flatMap(r=>[0,1,2,3,4].map(c=>`<circle class="${(r*3+c*2)%5<2?'h':''}" cx="${32+c*24}" cy="${20+r*25}" r="${(r*3+c*2)%5<2?8:6}"/>`)).join(''),
+ map:'<circle cx="80" cy="56" r="40" stroke-dasharray="2 10"/><circle class="h" cx="80" cy="16" r="10"/><circle class="f2" cx="118" cy="44" r="10"/><circle class="f2" cx="104" cy="88" r="10"/><circle class="h" cx="56" cy="88" r="10"/><circle class="f2" cx="42" cy="44" r="10"/>'};
+function homeView(root,T,C){ // C is data/home.json, encrypted: this file is public, so no links or schedule in it
+ const top=T.frontiers.find(f=>f.id==T.pick);
+ root.innerHTML=`<div class="in day"><a class="board" href="${C.board[1]}" target="_blank" rel="noopener"><svg id="sky" aria-hidden="true"></svg><span><b>${esc(C.board[0])}</b><em id="when"></em></span></a><div class="tiles">${C.tiles.map(([k,n,d,u,bg,ink])=>`<a class="t-${k}" href="${u}" style="background:${bg};color:${ink}"${u[0]=='#'?'':' target="_blank" rel="noopener"'}><svg viewBox="0 0 160 116" aria-hidden="true">${ART[k]}</svg><b>${n}</b><span>${esc(k=='ideas'&&top?top.title:d)}</span></a>`).join('')}</div><p class="sub" style="margin:18px 0 40px">Tiles open your private pages in Claude, so stay signed in there. Ideas opens right here.</p></div>`;
+ const draw=()=>{const sv=root.querySelector('#sky');if(!sv||!sv.clientWidth)return;const p={};for(const x of new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()))p[x.type]=+x.value;
+  const h=p.hour%24+p.minute/60,W=sv.clientWidth,H=190,night=h>=21||h<5.5,[c1,c2,ink]=night?['#04140d','#12304a','#fff']:h<7?['#ffc7a1','#ffe6c2','#2b1206']:h<16?['#9ad6ff','#e2f4ff','#062033']:h<18?['#ffc27a','#ffe6bd','#2b1a02']:h<20?['#533a72','#d97b62','#fff']:['#23264d','#533a72','#fff'];
+  const X=t=>26+(W-52)*(t-5.5)/15.5,Y=t=>150-Math.sin(Math.PI*(t-5.5)/15.5)*50;let d='';for(let k=0;k<=30;k++)d+=(k?'L':'M')+X(5.5+k*15.5/30).toFixed(1)+' '+Y(5.5+k*15.5/30).toFixed(1);
+  sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.parentNode.style.cssText=`background:linear-gradient(${c1} 45%,${c2});color:${ink}`;
+  sv.innerHTML=(night?[...Array(18)].map((_,k)=>`<circle cx="${k*137.5%W}" cy="${80+k*31%70}" r="1.3" fill="#cfe6dc"/>`).join('')+`<circle cx="${W-60}" cy="50" r="24" fill="#f4efd9"/><circle cx="${W-51}" cy="44" r="21" fill="#07191c"/>`:`<path d="${d}" fill="none" stroke="${ink}" stroke-opacity=".35" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/><circle cx="${X(h)}" cy="${Y(h)}" r="24" fill="#fff" fill-opacity=".45"/><circle cx="${X(h)}" cy="${Y(h)}" r="15" fill="#ff9d2e"/>`)+`<path d="M0 166Q${W/2} 142 ${W} 166V${H}H0Z" fill="${night?'#0b3324':'#1f7a50'}"/>`;
+  const o=C.blocks.find(e=>h<e[0]);root.querySelector('#when').textContent=!o||night?C.night:`Now: ${o[1]}, until ${o[0]>12?o[0]-12:o[0]} ${o[0]>11?'PM':'AM'}`};
+ homeView.draw=draw;draw();
 }
+addEventListener('resize',()=>homeView.draw?.());setInterval(()=>homeView.draw?.(),60000);
 
 const player=new Audio();let clip='';
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
@@ -172,9 +152,9 @@ const unlock=async pw=>{const k=await sub.importKey('raw',new TextEncoder().enco
  return sub.importKey('pkcs8',await sub.decrypt({name:A,iv:un(LOCK.v)},key,un(LOCK.d)),{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt'])};
 let KEY;const get=async f=>{const r=await fetch('data/'+f,{cache:'no-cache'});if(!r.ok)throw Error(f+' '+r.status);return r.json()};
 const read=async f=>{const x=await get(f),k=await sub.importKey('raw',await sub.decrypt({name:'RSA-OAEP'},KEY,un(x.k)),A,false,['decrypt']);return JSON.parse(new TextDecoder().decode(await sub.decrypt({name:A,iv:un(x.v)},k,un(x.d))))};
-let T,dates=[],date;const title=()=>{const h=location.hash.slice(1),v=h=='system'?h:'today';for(const x of['today','system'])$('#'+x).hidden=x!=v;document.querySelectorAll('[data-v]').forEach(a=>a.dataset.v==v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#title').textContent=v=='system'?'My system':date==new Date().toLocaleDateString('en-CA')?'Today’s ideas':'Ideas for '+nice(date,{weekday:'long',month:'short',day:'numeric'});document.title=$('#title').textContent};
+let T,dates=[],date;const title=()=>{const h=location.hash.slice(1),v=h=='today'?h:'home';for(const x of['home','today'])$('#'+x).hidden=x!=v;if(v=='home')homeView.draw?.();document.querySelectorAll('[data-v]').forEach(a=>a.dataset.v==v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#title').textContent=v=='home'?'Home base':date==new Date().toLocaleDateString('en-CA')?'Today’s ideas':'Ideas for '+nice(date,{weekday:'long',month:'short',day:'numeric'});document.title=$('#title').textContent};
 const go=async d=>{T=DAYS[d]??=await read(d+'.json');date=d;todayView(T,$('#today'),dates,go);title()};
-const open=async()=>{dates=(await get('index.json')).days;const sys=await read('system.json');await go(dates[0]);$('#lock').hidden=true;$('#app').hidden=false;systemView(sys,$('#system'));title()};
+const open=async()=>{dates=(await get('index.json')).days;await go(dates[0]);homeView($('#home'),T,await read('home.json'));$('#lock').hidden=true;$('#app').hidden=false;title()};
 addEventListener('hashchange',()=>{if(!$('#app').hidden){title();scrollTo(0,0)}});
 $('#out').onclick=async()=>{try{await store('readwrite',s=>s.clear())}catch{}location.replace(location.pathname);location.reload()};
 $('#f').addEventListener('submit',async e=>{e.preventDefault();const b=$('#b'),m=$('#m');b.disabled=true;b.textContent='Opening…';m.textContent='';

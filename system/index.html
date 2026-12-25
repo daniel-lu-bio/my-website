@@ -50,7 +50,8 @@ summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border
 #all{margin:12px 0 0;padding:0;list-style:none;font-size:15px}#all li{padding:6px 0}#all small{display:block}
 .field{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px;max-width:100%}
 /* an app, running inside this page */
-.app .head{padding-block:10px}.app h1{font-size:24px}#view{flex:1;display:flex;flex-direction:column}#view iframe{flex:1;width:100%;border:0;min-height:calc(100dvh - 150px);background:var(--bg)}.bar{width:100%;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:14.5px;color:var(--soft);min-height:36px;padding-block:4px}.bar button,.bar a{font-weight:600;color:var(--me);min-height:36px;display:inline-flex;align-items:center}
+.app .head{display:none}body.app{overflow:hidden}.app #app{position:fixed;inset:0;min-height:0}#view{flex:1;display:flex;flex-direction:column}#view iframe{flex:1;display:block;width:100%;height:100%;border:0;background:var(--bg)}
+.bar{flex:none;display:flex;gap:10px;align-items:center;min-height:calc(48px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 8px 0;font-size:15px;color:var(--soft);border-bottom:1px solid var(--line)}.bar span{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar a,.bar button{flex:none;min-height:44px;min-width:44px;padding:0 8px;display:inline-flex;align-items:center;font-weight:600;color:var(--me);text-decoration:none;white-space:nowrap}
 /* home */
 .board{display:block;position:relative;border-radius:24px;overflow:hidden;text-decoration:none;height:190px;margin-top:4px}.board svg{position:absolute;inset:0;height:190px}.board span{position:absolute;left:20px;top:16px}.board b{display:block;font-size:26px;letter-spacing:-.02em;line-height:1.15}.board em{font-style:normal;font-size:16px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.tiles a{border-radius:22px;padding:16px;text-decoration:none;display:flex;flex-direction:column;min-height:200px}@media(min-width:660px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -166,12 +167,12 @@ const inside=(docs,H,links)=>{ // runs in the frame, before the app
  const put=(p,d)=>{if(d===null)delete docs[p];else docs[p]=copy(d);parent.postMessage({save:p,data:d},'*');subs.forEach(f=>f())},watch=(get,f)=>{const g=()=>f(get());subs.add(g);Promise.resolve().then(g);return()=>subs.delete(g)};
  const doc=p=>({id:p.split('/').pop(),get:async()=>one(p),set:async(d,o)=>put(p,o&&o.merge?{...docs[p],...d}:d),update:async d=>{if(!ok(p))throw Error('missing');put(p,{...docs[p],...d})},delete:async()=>put(p,null),onSnapshot:f=>watch(()=>one(p),f)});
  const db={doc,collection:c=>({doc:i=>doc(c+'/'+i),get:async()=>many(c),onSnapshot:f=>watch(()=>many(c),f)})};
- window.H=H;window.GO=h=>parent.postMessage({go:h},'*');const ask=async m=>{const q=m[m.length-1].content;let c='';try{await navigator.clipboard.writeText(q);c=' I copied your question, so you can paste it there.'}catch{}return{text:'Claude can’t answer on this site. Tap “Talk out loud in Claude” at the top.'+c}};
+ window.H=H;window.GO=h=>parent.postMessage({go:h},'*');const ask=async m=>{const q=m[m.length-1].content;let c='';try{await navigator.clipboard.writeText(q);c=' I copied your question, so you can paste it there.'}catch{}return{text:'Claude can’t answer on this site. Tap “Talk” at the top.'+c}};
  window.claude={use:async n=>n=='db'?db:n=='sample'?ask:null};
  try{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';(document.querySelector('dialog[open]')||document.body).append(a);a.select();const done=document.execCommand('copy');a.remove();if(!done)throw Error('copy')}}})}catch{}
  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href'),k=Object.keys(links).find(k=>u.startsWith(k));if(k){e.preventDefault();window.GO(links[k])}},true)};
 async function view(n,more){
- const box=$('#view'),key=n+'/'+(more||'');if(shown==key)return;shown=key;const me=++turn;box.innerHTML='<p class="in bar">Opening…</p>';
+ const box=$('#view'),key=n+'/'+(more||'');if(shown==key)return;shown=key;const me=++turn;box.innerHTML='<div class="bar"><a href="#home">‹ Home</a><span>Opening…</span></div>';
  try{
   const [o,mine]=[await read('view-'+n+'.json'),await mineGet(n)];if(me!=turn)return;const docs={};for(const p in o.docs)docs[p]=o.docs[p].data;
   for(const p in mine){if(o.docs[p]&&o.docs[p].at>=mine[p].at){delete mine[p];continue}if(mine[p].data===null)delete docs[p];else docs[p]=mine[p].data}
@@ -180,14 +181,13 @@ async function view(n,more){
   const talk=n=='talk'?'<style>#talk,#f{display:none!important}</style>':'';
   const code='<script>('+inside+')('+J(docs)+','+J(start)+','+J(links)+')<\/script>'+talk,html=o.html.replaceAll('location.hash','(window.H||"")');
   const f=document.createElement('iframe');f.title=CONF.apps[n][0];f.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox');f.srcdoc=/<head>/i.test(html)?html.replace(/<head>/i,m=>m+code):code+html;
-  const bar=document.createElement('div');bar.className='in bar';const say=()=>{const c=Object.keys(mine).length,u=CONF.apps[n][1];bar.replaceChildren();if(n=='lab'||n=='map'){bar.hidden=true;return}
-   const s=document.createElement('span');s.textContent='From Claude, '+new Date(o.made).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});bar.append(s);
-   if(c){const b=document.createElement('button');b.textContent=`Copy ${c} change${c>1?'s':''} for Claude`;b.onclick=async()=>{try{await navigator.clipboard.writeText(`Save these changes from my website to the database of my ${CONF.apps[n][0]} page: ${u}\nEach line is a document path and its new data. null means delete it.\n\n${Object.entries(mine).map(([p,m])=>p+' '+JSON.stringify(m.data)).join('\n')}`);b.textContent='Copied. Paste into Claude'}catch{b.textContent='Couldn’t copy'}setTimeout(say,2500)};bar.append(b)}
-   if(n=='talk'){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent='Talk out loud in Claude';bar.append(a)}};
+  const bar=document.createElement('div');bar.className='bar';const say=()=>{const c=Object.keys(mine).length,u=CONF.apps[n][1],up=n=='lab'&&more,a=document.createElement('a'),s=document.createElement('span');a.href=up?'#projects':'#home';a.textContent=up?'‹ Projects':'‹ Home';s.textContent=n=='lab'||n=='map'?'':'Updated '+new Date(o.made).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});bar.replaceChildren(a,s);
+   if(c){const b=document.createElement('button');b.textContent=`Copy ${c} change${c>1?'s':''}`;b.onclick=async()=>{try{await navigator.clipboard.writeText(`Save these changes from my website to the database of my ${CONF.apps[n][0]} page: ${u}\nEach line is a document path and its new data. null means delete it.\n\n${Object.entries(mine).map(([p,m])=>p+' '+JSON.stringify(m.data)).join('\n')}`);b.textContent='Paste into Claude'}catch{b.textContent='Couldn’t copy'}setTimeout(say,2500)};bar.append(b)}
+   else if(n=='talk'){const t=document.createElement('a');t.href=u;t.target='_blank';t.rel='noopener';t.textContent='Talk';bar.append(t)}};
   view.on=async e=>{if(e.source!=f.contentWindow||!e.data)return;const{go,save,data}=e.data;if(typeof go=='string'&&/^[a-z0-9/-]*$/.test(go)){location.hash=go;return}
    if(typeof save=='string'&&/^[a-z]+\/[\w-]+$/.test(save)){mine[save]={data:data??null,at:new Date().toISOString()};say();try{localStorage.setItem('mine-'+n,await locked(mine))}catch{bar.append(' This change couldn’t be saved on this device.')}}};
   say();box.replaceChildren(bar,f);
- }catch{if(me==turn){shown='';box.innerHTML='<p class="in">This page didn’t open. Check your connection, then go back and try again.</p>'}}
+ }catch{if(me==turn){shown='';box.innerHTML='<div class="bar"><a href="#home">‹ Home</a><span></span></div><p class="in" style="padding-block:20px">This page didn’t open. Check your connection, then go back and try again.</p>'}}
 }
 addEventListener('message',e=>view.on?.(e));
 const route=h=>{const m=/^(?:app\/(todo|people|talk|play|map)|(projects))(?:\/([a-z0-9-]+))?$/.exec(h);return m?[m[1]||'lab',m[3]]:null};

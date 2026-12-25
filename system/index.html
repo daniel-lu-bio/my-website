@@ -34,10 +34,11 @@ svg{display:block;width:100%;height:auto;overflow:visible}svg [data-i],svg [data
 .day{max-width:760px}.day>section{margin:0 0 40px}.day>section:first-child{margin-top:32px}.day h2{margin-bottom:8px}.day small{color:var(--soft);font-size:14px}
 .band{background:var(--band);color:#fff;padding-block:clamp(22px,4vw,40px) 10px}.band small,.band .kick{color:var(--bandsoft)}.band a{color:#fff}
 .band h2{font-size:clamp(25px,4vw,34px);line-height:1.15;letter-spacing:-.025em;margin:4px 0 10px;text-wrap:balance}
-.use{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0}.band .use{border-color:#6d978b}
+.model{margin-top:10px}.use{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0}.band .use{border-color:#6d978b}
 .copy{min-height:44px;padding:0 18px;margin-top:12px;border-radius:22px;background:var(--me);color:var(--bg);font-weight:500}.band .copy{background:none;color:#fff;border:1px solid #6d978b}
-.listen{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 24px;margin-bottom:20px;border-radius:28px;background:#fff;color:#12332d;font-size:18px;font-weight:700}
-.listen i{width:0;height:0;border:solid transparent;border-width:9px 0 9px 15px;border-left-color:currentColor}.listen[aria-pressed=true] i{width:15px;height:15px;border:0;border-radius:3px;background:currentColor}
+.listen{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 24px;border-radius:28px;text-decoration:none;background:#fff;color:#12332d;font-size:18px;font-weight:700}
+.band .listen{color:#12332d}.hint{color:var(--bandsoft);font-size:14px;margin:8px 0 22px}
+.listen i{width:0;height:0;border:solid transparent;border-width:9px 0 9px 15px;border-left-color:currentColor}
 .ideas{margin:0;padding-left:1.4em}.ideas li{padding:0 0 18px 4px}.ideas b{font-weight:500}
 summary{min-height:48px;padding:8px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;font-weight:500;line-height:1.35;list-style:none}summary::-webkit-details-marker{display:none}summary small{display:block;font-weight:400}
 summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}[open]>summary::after{transform:rotate(-135deg)}
@@ -120,37 +121,31 @@ function systemView(D,root){
  show();setInterval(show,30000)
 }
 
-// Reads the short version aloud with the device's own voice when it has one.
-const talk=window.speechSynthesis;let run=0;talk?.getVoices();
-const hush=()=>{run++;talk?.cancel()};addEventListener('pagehide',hush);
-const voice=()=>{const v=talk.getVoices().filter(v=>v.localService&&/^en/i.test(v.lang));return v.find(v=>/^(Samantha|Ava|Zoe|Evan|Microsoft (Aria|Jenny|Zira))/.test(v.name))||v.find(v=>v.default)};
-const speak=(lines,done)=>{hush();const id=run,v=voice(),end=()=>id===run&&done();
- const us=speak.keep=lines.map(t=>{const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'en-US';if(v)u.voice=v;u.onerror=end;return u});us[us.length-1].onend=end;us.forEach(u=>talk.speak(u))};
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
 const where=f=>f.subjects.map(s=>s.replace('Other: ','')).join(' + ');
 function todayView(T,root,dates,go){
  const F=T.frontiers,max=T.measures.length*2,fl=T.flow,top=F.find(f=>f.id==T.pick)||F[0];
  const rest=F.filter(f=>f!==top);
- const dot=s=>/[.!?][”’")]*$/.test(s)?s:s+'.',say=[...(top?['The top pick.',dot(top.title),dot(top.what),'Try this. '+dot(top.try)]:[]),...(T.tip?['Quick tip. '+dot(T.tip.title),dot(T.tip.what)]:[]),...(T.ideas.length?['Top ideas.',...T.ideas.slice(0,3).map((o,i)=>`${i+1}. ${dot(o.title)}`)]:[])];
- const label='Listen, about '+Math.max(1,Math.round(say.join(' ').split(/\s+/).length/160))+' min';hush();
+ const ask=top&&`Turn this into a one-minute spoken briefing I can listen to. Use natural, friendly sentences, with no lists or symbols. End by asking which one I want to try.\n\nTop pick: ${top.title}. ${top.what}${top.model?' Model to reuse: '+top.model:''} Try it: ${top.try}\n\nTop ideas:\n${T.ideas.slice(0,3).map(o=>`- ${o.title}. ${o.what}`).join('\n')}`;
  const whose={others:'From others',claude:'From Claude',me:'Mine'};
+ const learn=f=>f.model?`<p class="model"><b>Model to reuse.</b> ${esc(f.model)}</p>`:'';
  const act=f=>`<div class="use"><small>Try it with AI</small><p>${esc(f.try)}</p><button class="copy" data-c="${F.indexOf(f)}">Copy for Claude</button></div>`;
  const why=f=>`<p><b>What it opens up.</b> ${esc(f.opens)}</p><p><b>${esc(cap(f.certainty))} certainty.</b> ${esc(f.why)}</p><p><a href="${href(f.source.url)}">${esc(f.source.name)}</a>, ${nice(f.source.published)}</p>`;
  const idea=o=>`<li><b>${o.source?`<a href="${href(o.source.url)}">${esc(o.title)}</a>`:esc(o.title)}</b><p>${esc(o.what)}</p><small>${[whose[o.from],o.value+' of '+max,cap(o.certainty)+' certainty'].filter(Boolean).map(esc).join(' · ')}</small></li>`;
  const more=T.ideas.slice(3);
- root.innerHTML=`${top?`<section class="band"><div class="in day">${talk&&say.length?`<button class="listen" id="listen" aria-pressed="false"><i></i><span>${label}</span></button>`:''}<p class="kick">Start here · ${esc(where(top))}</p><h2>${esc(top.title)}</h2><p>${esc(top.what)}</p>${act(top)}<details><summary>Why it matters and source</summary><div class="body">${why(top)}</div></details></div></section>`:''}
+ root.innerHTML=`${top?`<section class="band"><div class="in day"><a class="listen" id="listen" href="https://claude.ai/new?q=${encodeURIComponent(ask)}" target="_blank" rel="noopener"><i></i>Listen with Claude</a><p class="hint">Send it, then tap play under the reply. If the box is empty, paste.</p><p class="kick">Start here · ${esc(where(top))}</p><h2>${esc(top.title)}</h2><p>${esc(top.what)}</p>${learn(top)}${act(top)}<details><summary>Why it matters and source</summary><div class="body">${why(top)}</div></details></div></section>`:''}
  <div class="in day">
  ${T.tip?`<section><h2>Quick tip</h2><p><b>${esc(T.tip.title)}</b></p><p>${esc(T.tip.what)}</p></section>`:''}
  ${T.ideas.length?`<section><h2>Top ideas</h2><ol class="ideas">${T.ideas.slice(0,3).map(idea).join('')}</ol>${more.length?`<details><summary>${more.length} more idea${more.length>1?'s':''}</summary><ol class="ideas" start="4">${more.map(idea).join('')}</ol></details>`:''}</section>`:''}
- ${rest.length?`<section><h2>More breakthroughs</h2><p class="sub">Tap one to see how to use it.</p><div class="list">${rest.map(f=>`<details><summary><span><small>${esc(where(f))}</small>${esc(f.title)}</span></summary><div class="body"><p>${esc(f.what)}</p>${act(f)}${why(f)}</div></details>`).join('')}</div></section>`:''}
+ ${rest.length?`<section><h2>More breakthroughs</h2><p class="sub">Tap one to see how to use it.</p><div class="list">${rest.map(f=>`<details><summary><span><small>${esc(where(f))}</small>${esc(f.title)}</span></summary><div class="body"><p>${esc(f.what)}</p>${learn(f)}${act(f)}${why(f)}</div></details>`).join('')}</div></section>`:''}
  <section class="list"><details id="scan"><summary>How today was chosen</summary><div class="body"><p>${fl.found?`${fl.found.toLocaleString()} found, ${fl.screened.toLocaleString()} new headlines read, ${fl.assessed.toLocaleString()} opened and checked, ${fl.kept.toLocaleString()} kept.`:'No new scan this day. These are the best from the library.'}</p>${fl.found&&Object.keys(fl.reasons).length?`<p>Left out after checking: ${Object.entries(fl.reasons).map(([r,n])=>`${esc(r[0].toLowerCase()+r.slice(1))} (${n})`).join(', ')}.</p>`:''}<p>Ranked by ${T.measures.map(m=>esc(m.name.toLowerCase())).join(', ')}, 0 to 2 each. Certainty is judged separately.</p>
  <p><input class="field" id="find" type="search" placeholder="Filter ${T.scanned.length.toLocaleString()} headlines" aria-label="Filter headlines"></p><ul id="all"></ul></div></details></section>
  ${dates.length>1?`<p><label>Another day <select class="field" id="day">${dates.map(d=>`<option value="${d}"${d==T.date?' selected':''}>${nice(d)}</option>`).join('')}</select></label></p>`:''}</div>`;
  const q=x=>root.querySelector(x);
  root.onclick=async e=>{const l=e.target.closest('#listen');
-  if(l){const set=on=>{l.setAttribute('aria-pressed',on);l.lastChild.textContent=on?'Stop':label};if(l.getAttribute('aria-pressed')=='true'){hush();set(false)}else{speak(say,()=>set(false));set(true)}return}
+  if(l){navigator.clipboard?.writeText(ask).catch(()=>{});return}
   const b=e.target.closest('[data-c]');if(!b)return;const f=F[+b.dataset.c];
-  try{await navigator.clipboard.writeText(`${f.title}\n${f.what}\nSource: ${f.source.url}\n\nHelp me try this: ${f.try}`);b.textContent='Copied'}catch{b.textContent='Couldn’t copy'}
+  try{await navigator.clipboard.writeText(`${f.title}\n${f.what}\n${f.model?'Model to reuse: '+f.model+'\n':''}Source: ${f.source.url}\n\nHelp me try this: ${f.try}`);b.textContent='Copied'}catch{b.textContent='Couldn’t copy'}
   setTimeout(()=>b.textContent='Copy for Claude',2000)};
  const fill=()=>{const t=q('#find').value.toLowerCase();q('#all').innerHTML=T.scanned.filter(x=>(x[0]+x[2]).toLowerCase().includes(t)).map(x=>`<li><a href="${href(x[1])}">${esc(x[0])}</a><small>${esc(x[2])}</small></li>`).join('')||'<li>No headlines match.</li>'};
  q('#scan').addEventListener('toggle',fill,{once:true});q('#find').addEventListener('input',fill);

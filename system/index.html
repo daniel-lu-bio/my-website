@@ -130,7 +130,7 @@ const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
 const where=f=>f.subjects.map(s=>s.replace('Other: ','')).join(' + ');
 function todayView(T,root,dates,go){
  const F=T.frontiers,max=T.measures.length*2,fl=T.flow,top=F.find(f=>f.id==T.pick)||F[0];
- const kind=f=>f.subjects.length>1?1:f.subjects[0].startsWith('Other')?2:0,rest=F.filter(f=>f!==top).sort((a,b)=>kind(a)-kind(b));
+ const rest=F.filter(f=>f!==top);
  const dot=s=>/[.!?][”’")]*$/.test(s)?s:s+'.',say=[...(top?['The top pick.',dot(top.title),dot(top.what),'Try this. '+dot(top.try)]:[]),...(T.tip?['Quick tip. '+dot(T.tip.title),dot(T.tip.what)]:[]),...(T.ideas.length?['Top ideas.',...T.ideas.slice(0,3).map((o,i)=>`${i+1}. ${dot(o.title)}`)]:[])];
  const label='Listen, about '+Math.max(1,Math.round(say.join(' ').split(/\s+/).length/160))+' min';hush();
  const whose={others:'From others',claude:'From Claude',me:'Mine'};

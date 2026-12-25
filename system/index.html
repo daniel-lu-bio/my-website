@@ -31,24 +31,17 @@ svg{display:block;width:100%;height:auto;overflow:visible}svg [data-i],svg [data
 .one{grid-template-columns:minmax(0,1fr)}.row[aria-pressed=true] b{color:var(--me);text-decoration:underline;text-underline-offset:4px}
 .off{opacity:.22}
 /* today */
-.band{background:var(--band);color:#fff;padding-block:clamp(20px,3vw,40px)}
-.band .in{display:grid;gap:20px 56px;align-items:center}
-.wheel{max-width:520px;width:100%;margin:0 auto}
-.wheel text{fill:#fff;font-size:15.5px;font-weight:500;letter-spacing:-.02em;text-anchor:middle;pointer-events:none}
-.wheel .on text{fill:#12332d}
-#card h2{font-size:clamp(25px,3.4vw,36px);line-height:1.12;letter-spacing:-.025em;margin:6px 0 12px;text-wrap:balance}
-#card .kick,#card dt,#card small{color:var(--bandsoft)}#card .kick{font-size:15px}
-#card dl{display:grid;gap:12px;margin:16px 0 0;font-size:16px}#card dt{font-size:14px}#card dd{margin:0}
-#card a{color:#fff}#card .use{border:1px solid #6d978b;border-radius:12px;padding:12px 14px}
-.sure{display:inline-flex;gap:3px;margin-right:8px;vertical-align:1px}.sure i{width:9px;height:9px;border-radius:2px;border:1.5px solid currentColor}.sure i.y{background:currentColor}
-.cols{display:grid;gap:40px 48px;padding-block:clamp(26px,3.5vw,48px)}
-.fr{grid-template-columns:8.6em minmax(0,1fr)}
-.idea{border-top:1px solid var(--line);padding:11px 0 13px}.idea b{font-weight:500;display:block}.idea p{color:var(--soft);font-size:15px}
-.meter{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:center;font-size:14px;color:var(--soft);margin-top:5px}.meter i{height:7px;border-radius:4px;background:var(--rest);overflow:hidden}.meter i::before{content:"";display:block;height:100%;width:var(--w);background:var(--me);border-radius:4px}
-.flow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px;align-items:center;margin:8px 0}.flow b{font-size:21px;letter-spacing:-.02em;text-align:right;font-variant-numeric:tabular-nums}.flow i{display:block;height:30px;border-radius:6px;background:var(--pale);width:var(--w);min-width:6px;position:relative;font-style:normal}.flow span{position:absolute;left:100%;top:3px;margin-left:9px;white-space:nowrap}.flow i.in2 span{left:0}.flow i.k{background:var(--me)}
-.try{background:var(--pale);border-radius:14px;padding:16px 18px;margin-top:8px}.try b{display:block;margin-bottom:4px}
-details{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:40px}summary{min-height:52px;display:flex;align-items:center;cursor:pointer;font-weight:500}
-#all{columns:300px;column-gap:36px;margin:12px 0 22px;padding:0;list-style:none;font-size:15px}#all li{break-inside:avoid;padding:6px 0}#all small{display:block;color:var(--soft);font-size:13px}
+.day{max-width:760px}.day>section{margin:0 0 40px}.day>section:first-child{margin-top:32px}.day h2{margin-bottom:8px}.day small{color:var(--soft);font-size:14px}
+.band{background:var(--band);color:#fff;padding-block:clamp(22px,4vw,40px) 10px}.band small,.band .kick{color:var(--bandsoft)}.band a{color:#fff}
+.band h2{font-size:clamp(25px,4vw,34px);line-height:1.15;letter-spacing:-.025em;margin:4px 0 10px;text-wrap:balance}
+.use{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0}.band .use{border-color:#6d978b}
+.copy{min-height:44px;padding:0 18px;margin-top:12px;border-radius:22px;background:var(--me);color:var(--bg);font-weight:500}.band .copy{background:#fff;color:#12332d}
+.ideas{margin:0;padding-left:1.4em}.ideas li{padding:0 0 18px 4px}.ideas b{font-weight:500}
+summary{min-height:48px;padding:8px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;font-weight:500;line-height:1.35;list-style:none}summary::-webkit-details-marker{display:none}summary small{display:block;font-weight:400}
+summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}[open]>summary::after{transform:rotate(-135deg)}
+.list details{border-top:1px solid var(--line)}.list details:last-child{border-bottom:1px solid var(--line)}.list{margin-top:10px}
+.body{padding:2px 0 18px}.body>p+p{margin-top:10px}
+#all{margin:12px 0 0;padding:0;list-style:none;font-size:15px}#all li{padding:6px 0}#all small{display:block}
 .field{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px;max-width:100%}
 /* system */
 .map{display:grid;gap:30px 36px;padding-top:22px}
@@ -63,8 +56,8 @@ details{border-top:1px solid var(--line);border-bottom:1px solid var(--line);mar
 .loop button+button::before{content:"";position:absolute;left:50%;top:-20px;width:9px;height:9px;margin-left:-5px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .loop button[aria-pressed=true]{outline:3px solid var(--now)}
 #system{display:flex;flex-direction:column;flex:1}#system>.in{width:100%;flex:1}#say{position:sticky;bottom:0;z-index:2;margin-top:26px;background:var(--bar);color:var(--barink);padding-block:14px calc(14px + env(safe-area-inset-bottom,0px));min-height:76px;display:flex;align-items:center}#say p{width:100%}
-@media(min-width:660px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}.dial{position:sticky;top:20px}.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:820px){.band .in{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.wheel{order:2}.loop{grid-template-columns:repeat(5,minmax(0,1fr))}.loop button+button::before{left:-18px;top:50%;margin:-5px 0 0;transform:rotate(-45deg)}}
+@media(min-width:660px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}.dial{position:sticky;top:20px}}
+@media(min-width:820px){.loop{grid-template-columns:repeat(5,minmax(0,1fr))}.loop button+button::before{left:-18px;top:50%;margin:-5px 0 0;transform:rotate(-45deg)}}
 @media(min-width:1080px){.map{grid-template-columns:minmax(0,1.6fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.8fr)}}
 @media(min-width:1080px) and (pointer:fine){.map .row,.links a{min-height:36px;padding-block:5px}}
 </style>
@@ -125,33 +118,31 @@ function systemView(D,root){
  show();setInterval(show,30000)
 }
 
-const LV=['very low','low','moderate','high'],sure=c=>`<span class="sure" aria-hidden="true">${LV.map((_,k)=>`<i class="${k<=LV.indexOf(c)?'y':''}"></i>`).join('')}</span>`;
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
 const where=f=>f.subjects.map(s=>s.replace('Other: ','')).join(' + ');
 function todayView(T,root,dates,go){
- const S=T.subjects,F=T.frontiers,N=S.length,max=T.measures.length*2,C=210;
- const seg=k=>{const w=360/N,a=k*w-w/2+.8,b=k*w+w/2-.8,p=(d,r)=>polar(C,d,r).join(' ');return`M${p(a,206)}A206 206 0 0 1 ${p(b,206)}L${p(b,104)}A104 104 0 0 0 ${p(a,104)}Z`};
- let s='';S.forEach((n,k)=>{const f=F.findIndex(f=>f.subjects.length==1&&f.subjects[0]==n),[x,y]=polar(C,k*360/N,158),w=n.split(' ');s+=`<g ${f<0?'':`data-f="${f}"`}><path d="${seg(k)}" fill="var(--seg)"/>${w.map((t,j)=>`<text x="${x}" y="${y+5+(j-(w.length-1)/2)*18}">${esc(t)}</text>`).join('')}</g>`});
- F.forEach((f,i)=>{const k=f.subjects.map(n=>S.indexOf(n)).filter(k=>k>=0);if(k.length<2)return;let d='';k.forEach((a,x)=>k.slice(x+1).forEach(b=>{d+=`M${polar(C,a*360/N,98).join(' ')}Q210 210 ${polar(C,b*360/N,98).join(' ')}`}));s+=`<g data-f="${i}" class="ch"><path d="${d}" fill="none" stroke="transparent" stroke-width="16"/><path class="v" d="${d}" fill="none" stroke="#8fb8ab" stroke-width="2"/>${k.map(a=>{const[x,y]=polar(C,a*360/N,98);return`<circle cx="${x}" cy="${y}" r="3.5" fill="#b9d3ca"/>`}).join('')}</g>`});
- const fl=T.flow,w=n=>Math.max(1.5,100*n/Math.max(1,fl.found)).toFixed(1)+'%',bar=(n,l,k)=>`<b>${n.toLocaleString()}</b><i class="${k||''}${n/Math.max(1,fl.found)>.6?' in2':''}" style="--w:${w(n)}"><span>${l}</span></i>`;
- const whose={others:'from others',claude:'from Claude',me:'mine'};
- const list=(t,x)=>x.length?`<h3>${t}</h3>`+x.map(f=>`<button class="row fr" data-f="${F.indexOf(f)}"><span>${esc(where(f))}</span><b>${esc(f.title)}</b></button>`).join(''):'';
- root.innerHTML=`<div class="band"><div class="in"><div class="wheel"><svg viewBox="0 0 420 420" role="img" aria-label="Ten subjects in a ring. Lines inside join subjects that meet in one breakthrough. The same list is below.">${s}</svg></div><article id="card" aria-live="polite"></article></div></div>
- <div class="in"><div class="cols"><section><h2>Breakthroughs by subject</h2>${list('One subject',F.filter(f=>f.subjects.length==1&&!f.subjects[0].startsWith('Other')))}${list('Where subjects meet',F.filter(f=>f.subjects.length>1))}${list('Other',F.filter(f=>f.subjects.length==1&&f.subjects[0].startsWith('Other')))}</section>
- <section>${T.tip?`<h2>Try today</h2><div class="try"><b>${esc(T.tip.title)}</b><p>${esc(T.tip.what)}</p></div>`:''}
- <h2 style="margin-top:34px">Ideas, ranked</h2>${T.ideas.map(o=>`<div class="idea"><b>${o.source?`<a href="${href(o.source.url)}">${esc(o.title)}</a>`:esc(o.title)}</b><p>${esc(o.what)}</p><div class="meter"><i style="--w:${100*o.value/max}%"></i><span>${o.value} of ${max}, ${whose[o.from]||''}, ${esc(o.certainty)} certainty</span></div></div>`).join('')}
- <h2 style="margin-top:34px">How today was chosen</h2>${fl.found?`<div class="flow">${bar(fl.found,'found')}${bar(fl.screened,'new, headlines read')}${bar(fl.assessed,'opened and checked')}${bar(fl.kept,'kept','k')}</div>${Object.keys(fl.reasons).length?`<p class="sub">Left out after checking: ${Object.entries(fl.reasons).map(([r,n])=>`${esc(r[0].toLowerCase()+r.slice(1))} (${n})`).join(', ')}.</p>`:''}`:'<p class="sub">No new scan this day. These are the best from the library.</p>'}
- <p class="sub">Ranked by ${T.measures.map(m=>esc(m.name.toLowerCase())).join(', ')}, 0 to 2 each. Certainty is judged separately, so an exciting claim can’t hide weak proof.</p></section></div>
- <details><summary>Everything scanned (${T.scanned.length.toLocaleString()})</summary><p><input class="field" id="find" type="search" placeholder="Filter headlines" aria-label="Filter headlines"></p><ul id="all"></ul></details>
- ${dates.length>1?`<p style="margin-bottom:44px"><label>Another day <select class="field" id="day">${dates.map(d=>`<option value="${d}"${d==T.date?' selected':''}>${nice(d)}</option>`).join('')}</select></label></p>`:''}</div>`;
+ const F=T.frontiers,max=T.measures.length*2,fl=T.flow,top=F.find(f=>f.id==T.pick)||F[0];
+ const kind=f=>f.subjects.length>1?1:f.subjects[0].startsWith('Other')?2:0,rest=F.filter(f=>f!==top).sort((a,b)=>kind(a)-kind(b));
+ const whose={others:'From others',claude:'From Claude',me:'Mine'};
+ const act=f=>`<div class="use"><small>Try it with AI</small><p>${esc(f.try)}</p><button class="copy" data-c="${F.indexOf(f)}">Copy for Claude</button></div>`;
+ const why=f=>`<p><b>What it opens up.</b> ${esc(f.opens)}</p><p><b>${esc(cap(f.certainty))} certainty.</b> ${esc(f.why)}</p><p><a href="${href(f.source.url)}">${esc(f.source.name)}</a>, ${nice(f.source.published)}</p>`;
+ const idea=o=>`<li><b>${o.source?`<a href="${href(o.source.url)}">${esc(o.title)}</a>`:esc(o.title)}</b><p>${esc(o.what)}</p><small>${[whose[o.from],o.value+' of '+max,cap(o.certainty)+' certainty'].filter(Boolean).map(esc).join(' · ')}</small></li>`;
+ const more=T.ideas.slice(3);
+ root.innerHTML=`${top?`<section class="band"><div class="in day"><p class="kick">Start here · ${esc(where(top))}</p><h2>${esc(top.title)}</h2><p>${esc(top.what)}</p>${act(top)}<details><summary>Why it matters and source</summary><div class="body">${why(top)}</div></details></div></section>`:''}
+ <div class="in day">
+ ${T.tip?`<section><h2>Quick tip</h2><p><b>${esc(T.tip.title)}</b></p><p>${esc(T.tip.what)}</p></section>`:''}
+ ${T.ideas.length?`<section><h2>Top ideas</h2><ol class="ideas">${T.ideas.slice(0,3).map(idea).join('')}</ol>${more.length?`<details><summary>${more.length} more idea${more.length>1?'s':''}</summary><ol class="ideas" start="4">${more.map(idea).join('')}</ol></details>`:''}</section>`:''}
+ ${rest.length?`<section><h2>More breakthroughs</h2><p class="sub">Tap one to see how to use it.</p><div class="list">${rest.map(f=>`<details><summary><span><small>${esc(where(f))}</small>${esc(f.title)}</span></summary><div class="body"><p>${esc(f.what)}</p>${act(f)}${why(f)}</div></details>`).join('')}</div></section>`:''}
+ <section class="list"><details id="scan"><summary>How today was chosen</summary><div class="body"><p>${fl.found?`${fl.found.toLocaleString()} found, ${fl.screened.toLocaleString()} new headlines read, ${fl.assessed.toLocaleString()} opened and checked, ${fl.kept.toLocaleString()} kept.`:'No new scan this day. These are the best from the library.'}</p>${fl.found&&Object.keys(fl.reasons).length?`<p>Left out after checking: ${Object.entries(fl.reasons).map(([r,n])=>`${esc(r[0].toLowerCase()+r.slice(1))} (${n})`).join(', ')}.</p>`:''}<p>Ranked by ${T.measures.map(m=>esc(m.name.toLowerCase())).join(', ')}, 0 to 2 each. Certainty is judged separately.</p>
+ <p><input class="field" id="find" type="search" placeholder="Filter ${T.scanned.length.toLocaleString()} headlines" aria-label="Filter headlines"></p><ul id="all"></ul></div></details></section>
+ ${dates.length>1?`<p><label>Another day <select class="field" id="day">${dates.map(d=>`<option value="${d}"${d==T.date?' selected':''}>${nice(d)}</option>`).join('')}</select></label></p>`:''}</div>`;
  const q=x=>root.querySelector(x);
- const show=(i,move)=>{const f=F[i];root.querySelectorAll('[data-f]').forEach(e=>{const on=+e.dataset.f===i;if(e.tagName=='BUTTON')e.setAttribute('aria-pressed',on);else if(e.classList.contains('ch')){const v=e.querySelector('.v');v.setAttribute('stroke',on?'#ff9a6b':'#8fb8ab');v.setAttribute('stroke-width',on?5:2);if(on)e.parentNode.append(e)}else{const hit=on||f.subjects.length>1&&f.subjects.some(s=>F[+e.dataset.f].subjects[0]==s);e.classList.toggle('on',hit);e.firstChild.setAttribute('fill',hit?'#d6e9e2':'var(--seg)')}});
-  q('#card').innerHTML=`<p class="kick">${f.id==T.pick?'Start here. ':''}${esc(where(f))}</p><h2>${esc(f.title)}</h2><p>${esc(f.what)}</p><dl><div><dt>What it opens up</dt><dd>${esc(f.opens)}</dd></div><div class="use"><dt>Try it with AI</dt><dd>${esc(f.try)}</dd></div><div><dt>${sure(f.certainty)}${esc(f.certainty[0].toUpperCase()+f.certainty.slice(1))} certainty</dt><dd>${esc(f.why)}</dd></div></dl><p style="margin-top:14px"><small>${nice(f.source.published)}. </small><a href="${href(f.source.url)}">${esc(f.source.name)}</a></p>`;
-  if(move)(innerWidth<820?q('#card'):root).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
- root.onclick=e=>{const b=e.target.closest('[data-f]');if(b)show(+b.dataset.f,b.tagName=='BUTTON')};
+ root.onclick=async e=>{const b=e.target.closest('[data-c]');if(!b)return;const f=F[+b.dataset.c];
+  try{await navigator.clipboard.writeText(`${f.title}\n${f.what}\nSource: ${f.source.url}\n\nHelp me try this: ${f.try}`);b.textContent='Copied'}catch{b.textContent='Couldn’t copy'}
+  setTimeout(()=>b.textContent='Copy for Claude',2000)};
  const fill=()=>{const t=q('#find').value.toLowerCase();q('#all').innerHTML=T.scanned.filter(x=>(x[0]+x[2]).toLowerCase().includes(t)).map(x=>`<li><a href="${href(x[1])}">${esc(x[0])}</a><small>${esc(x[2])}</small></li>`).join('')||'<li>No headlines match.</li>'};
- q('details').addEventListener('toggle',fill,{once:true});q('#find').addEventListener('input',fill);
- const sel=q('#day');if(sel)sel.onchange=()=>go(sel.value);
- show(Math.max(0,F.findIndex(f=>f.id==T.pick)))
+ q('#scan').addEventListener('toggle',fill,{once:true});q('#find').addEventListener('input',fill);
+ const sel=q('#day');if(sel)sel.onchange=()=>go(sel.value)
 }
 
 if(location.protocol=='http:'&&location.hostname!='localhost')location.protocol='https:';

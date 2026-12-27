@@ -79,7 +79,7 @@ summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border
 <p id="m" role="alert"></p>
 </form></div>
 <div id="app" hidden>
-<header class="in head"><h1 id="title"></h1><nav class="pills" aria-label="Views"><a class="pill" href="#home" data-v="home">Home</a><a class="pill" href="#today" data-v="today">Ideas</a><a class="pill" href="#app/make" data-v="make">Creations</a><a class="pill" href="#status" data-v="status">Status</a><a class="pill" href="#projects" data-v="lab">Projects</a><button class="pill" id="out">Lock</button></nav></header>
+<header class="in head"><h1 id="title"></h1><nav class="pills" aria-label="Views"><a class="pill" href="#home" data-v="home">Home</a><a class="pill" href="#app/news" data-v="news">News</a><a class="pill" href="#today" data-v="today">Ideas</a><a class="pill" href="#app/make" data-v="make">Creations</a><a class="pill" href="#status" data-v="status">Status</a><a class="pill" href="#projects" data-v="lab">Projects</a><button class="pill" id="out">Lock</button></nav></header>
 <main><div id="home"></div><div id="today" hidden></div><div id="view" hidden></div></main>
 </div>
 <script>{
@@ -203,10 +203,10 @@ async function view(n,more){
  }catch{if(me==turn){shown='';box.innerHTML='<div class="bar"><a href="#home">‹ Home</a><span></span></div><p class="in" style="padding-block:20px">This page didn’t open. Check your connection, then go back and try again.</p>'}}
 }
 addEventListener('message',e=>view.on?.(e));
-const route=h=>{const m=/^(?:app\/(todo|people|talk|play|map|make)|(projects)|(status))(?:\/([a-z0-9-]+))?$/.exec(h);return m?[m[1]||(m[2]?'lab':'status'),m[4]]:null};
+const route=h=>{const m=/^(?:app\/(todo|people|talk|play|map|make|news)|(projects)|(status))(?:\/([a-z0-9-]+))?$/.exec(h);return m?[m[1]||(m[2]?'lab':'status'),m[4]]:null};
 let T,dates=[],date;const title=()=>{const h=location.hash.slice(1),app=route(h),v=app?app[0]:h=='today'?h:'home';for(const x of['home','today'])$('#'+x).hidden=x!=v;$('#view').hidden=!app;document.body.classList.toggle('app',!!app);if(app)view(...app);else{shown='';turn++;view.on=null;$('#view').replaceChildren()}if(v=='home')homeView.draw?.();document.querySelectorAll('[data-v]').forEach(a=>a.dataset.v==v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#title').textContent=app?CONF.apps[v][0]:v=='home'?'Home base':date==new Date().toLocaleDateString('en-CA')?'Today’s ideas':'Ideas for '+nice(date,{weekday:'long',month:'short',day:'numeric'});document.title=$('#title').textContent};
 const go=async d=>{T=DAYS[d]??=await read(d+'.json');date=d;todayView(T,$('#today'),dates,go);title()};
-const open=async()=>{dates=(await get('index.json')).days;CONF=await read('home.json');CONF.apps.status??=['All projects',''];const more=await read('more.json').catch(()=>null);CONF.apps.make??=[$('[data-v=make]').textContent,more?.make||''];if(more?.tile&&!CONF.tiles.some(t=>t[0]=='make'))CONF.tiles.splice(CONF.tiles.findIndex(t=>t[0]=='talk')+1||CONF.tiles.length,0,more.tile);await go(dates[0]);homeView($('#home'),T,CONF);$('#lock').hidden=true;$('#app').hidden=false;title()};
+const open=async()=>{dates=(await get('index.json')).days;CONF=await read('home.json');CONF.apps.status??=['All projects',''];CONF.apps.news??=['Morning news',''];const more=await read('more.json').catch(()=>null);CONF.apps.make??=[$('[data-v=make]').textContent,more?.make||''];if(more?.tile&&!CONF.tiles.some(t=>t[0]=='make'))CONF.tiles.splice(CONF.tiles.findIndex(t=>t[0]=='talk')+1||CONF.tiles.length,0,more.tile);await go(dates[0]);homeView($('#home'),T,CONF);$('#lock').hidden=true;$('#app').hidden=false;title()};
 addEventListener('hashchange',()=>{if(!$('#app').hidden){title();scrollTo(0,0)}});
 $('#out').onclick=async()=>{try{await store('readwrite',s=>s.clear())}catch{}location.replace(location.pathname);location.reload()};
 $('#f').addEventListener('submit',async e=>{e.preventDefault();const b=$('#b'),m=$('#m');b.disabled=true;b.textContent='Opening…';m.textContent='';

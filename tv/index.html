@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; media-src data:; base-uri 'none'; form-action 'self'">
+<title>TV</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap">
+<!-- The TV view of the private page (../system/). It holds no data and no key: it reads the same encrypted files with the same password. -->
+<style>
+/* 1u = 1% of the screen's width, so a TV of any resolution shows the same picture */
+:root{--u:min(1vw,1.7778vh);--bg:#0b1613;--card:#12241f;--line:#27433b;--ink:#f3f1ec;--soft:#a5bab2;--me:#7fd4b8;--now:#ff9a6b}
+*{box-sizing:border-box;min-width:0;margin:0}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:calc(1.6*var(--u))/1.35 Inter,system-ui,sans-serif}
+/* TVs can cut off the edges, so nothing sits in the outer 4%. The whole picture drifts a little to protect the screen. */
+#tv{position:absolute;left:50%;top:50%;width:calc(100*var(--u));height:calc(56.25*var(--u));margin:calc(-28.125*var(--u)) 0 0 calc(-50*var(--u));padding:calc(2.6*var(--u)) calc(4.4*var(--u));display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:calc(1.7*var(--u));transform:translate(var(--dx,0),var(--dy,0));transition:transform 4s}
+header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(3.4*var(--u));align-items:center}
+#clock{font-size:calc(6.4*var(--u));font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}#clock small{font-size:.36em;letter-spacing:0;margin-left:.25em;color:var(--soft);font-weight:500}
+#date{color:var(--soft);font-size:calc(1.7*var(--u));margin-top:calc(.5*var(--u))}
+.nowline{display:flex;justify-content:space-between;gap:calc(2*var(--u));align-items:baseline;font-size:calc(2.1*var(--u));font-weight:700;margin-bottom:calc(.9*var(--u))}.nowline span{color:var(--soft);font-weight:500;font-size:calc(1.6*var(--u));white-space:nowrap}
+#bar{display:flex;gap:calc(.35*var(--u));position:relative;height:calc(1.1*var(--u))}#bar i{background:var(--line);border-radius:calc(.55*var(--u))}#bar i.past{background:#1b322b}#bar i.on{background:var(--me)}#bar u{position:absolute;top:calc(-.6*var(--u));bottom:calc(-.6*var(--u));width:calc(.35*var(--u));margin-left:calc(-.17*var(--u));border-radius:9px;background:var(--now)}
+#mid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:calc(4*var(--u));min-height:0}
+h2{font-size:calc(1.6*var(--u));font-weight:500;color:var(--soft);margin-bottom:calc(.8*var(--u))}
+#levers ol{list-style:none;padding:0;display:grid;gap:calc(1.1*var(--u))}#levers li{display:grid;grid-template-columns:calc(3.6*var(--u)) minmax(0,1fr);gap:calc(1.5*var(--u))}
+#levers li>i{font-style:normal;font-weight:700;width:calc(3.6*var(--u));height:calc(3.6*var(--u));border-radius:50%;display:grid;place-items:center;border:calc(.2*var(--u)) solid var(--line);color:var(--soft);font-size:calc(1.8*var(--u))}
+#levers b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:calc(2.1*var(--u));line-height:1.2;letter-spacing:-.015em;padding-top:calc(.5*var(--u))}
+#levers li:first-child b{font-size:calc(3.2*var(--u));line-height:1.12;letter-spacing:-.025em;padding:0;-webkit-line-clamp:2}#levers li:first-child>i{background:var(--me);border-color:var(--me);color:#0b1613}
+#levers p{color:var(--soft);margin-top:calc(.4*var(--u));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#cal ul{list-style:none;padding:0}#cal li{display:grid;grid-template-columns:calc(7*var(--u)) minmax(0,1fr);gap:calc(1*var(--u));padding:calc(.75*var(--u)) 0;border-top:1px solid var(--line);font-size:calc(1.7*var(--u))}#cal li b{color:var(--me);font-weight:500}#cal li span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#cal li.past{opacity:.4}#cal .none{color:var(--soft)}
+#know{background:var(--card);border-radius:calc(1.6*var(--u));padding:0 calc(2*var(--u));display:grid;grid-template-columns:calc(8.5*var(--u)) minmax(0,1fr) auto;gap:calc(2*var(--u));align-items:center;height:calc(12*var(--u));transition:opacity .6s}#know.swap{opacity:0}
+#know .art{width:calc(8.5*var(--u));height:calc(8.5*var(--u));border-radius:calc(1.2*var(--u));overflow:hidden;background:#1d3a32;display:grid;place-items:center;color:var(--me);font-size:calc(3.6*var(--u));font-weight:700}#know .art svg{width:100%;height:100%;display:block}
+#know small{color:var(--me);font-size:calc(1.35*var(--u));font-weight:500}#know b{display:block;font-size:calc(2.1*var(--u));line-height:1.2;letter-spacing:-.01em;margin:calc(.2*var(--u)) 0 calc(.35*var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#know p{color:var(--ink);opacity:.86;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#dots{display:grid;gap:calc(.5*var(--u))}#dots i{width:calc(.7*var(--u));height:calc(.7*var(--u));border-radius:50%;background:var(--line)}#dots i.on{background:var(--me)}
+/* company: the clock and the news stay, everything about Daniel goes */
+.guest #mid,.guest .day{visibility:hidden}
+/* night: almost black, so the room stays dark and the message is to stop */
+#night{position:absolute;inset:0;background:#000;color:#8a6f5c;display:grid;place-content:center;text-align:center;gap:calc(1.5*var(--u))}#night b{font-size:calc(11*var(--u));letter-spacing:-.04em;line-height:1;font-weight:500}#night p{font-size:calc(2.4*var(--u))}#night div{transform:translate(calc(var(--dx,0px)*6),calc(var(--dy,0px)*6))}
+#lock{position:absolute;inset:0;display:grid;place-items:center}#lock form{width:calc(38*var(--u));display:grid;gap:calc(1.2*var(--u))}#lock h1{font-size:calc(3.4*var(--u));letter-spacing:-.03em}#lock input,#lock button{font:inherit;font-size:calc(2*var(--u));min-height:calc(5*var(--u));border-radius:calc(1*var(--u));padding:0 calc(1.4*var(--u));border:2px solid var(--line);background:var(--card);color:var(--ink)}#lock button{background:var(--me);color:#0b1613;font-weight:700;border-color:var(--me)}#lock :focus-visible{outline:calc(.35*var(--u)) solid var(--now);outline-offset:3px}#lock p{color:var(--soft);min-height:2.7em}
+#note{position:absolute;right:calc(4.4*var(--u));top:calc(1*var(--u));color:var(--now);font-size:calc(1.25*var(--u))}
+#awake{position:absolute;right:0;bottom:0;width:2px;height:2px;opacity:.02;pointer-events:none}
+</style>
+</head>
+<body>
+<video id="awake" muted loop playsinline aria-hidden="true" src="data:video/mp4;base64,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"></video>
+<div id="lock"><form id="f"><h1>Home base on TV</h1><label for="p">Password, once on this TV</label><input id="p" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required><button id="b">Open</button><p id="m" role="alert"></p></form></div>
+<div id="tv" hidden>
+<header><div><div id="clock"></div><div id="date"></div></div><div class="day"><div class="nowline"><div id="now"></div><span id="next"></span></div><div id="bar"></div></div></header>
+<div id="mid"><section id="levers"></section><section id="cal"></section></div>
+<section id="know"><div class="art"></div><div><small></small><b></b><p></p></div><div id="dots"></div></section>
+</div>
+<div id="night" hidden><div><b></b><p></p></div></div>
+<div id="note" role="status"></div>
+<script>{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt()),A='AES-GCM',sub=crypto.subtle,AT='../system/',TZ='America/Los_Angeles';
+const store=(mode,f)=>new Promise((ok,no)=>{const o=indexedDB.open('private-page',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=no;o.onsuccess=()=>{const r=f(o.result.transaction('k',mode).objectStore('k'));r.onsuccess=()=>ok(r.result);r.onerror=no}});
+// The lock lives only in the private page, so changing the password there changes it here too.
+const unlock=async pw=>{const L=JSON.parse(/const LOCK=(\{[^}]*\})/.exec(await (await fetch(AT,{cache:'no-cache'})).text())[1]),k=await sub.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),key=await sub.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(L.s),iterations:L.n},k,{name:A,length:256},false,['decrypt']);
+ let raw;try{raw=await sub.decrypt({name:A,iv:un(L.v)},key,un(L.d))}catch{return null}return sub.importKey('pkcs8',raw,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt'])};
+let KEY;const get=async f=>{const r=await fetch(AT+'data/'+f,{cache:'no-cache'});if(!r.ok)throw Error(f);return r.json()};
+const read=async f=>{const x=await get(f),k=await sub.importKey('raw',await sub.decrypt({name:'RSA-OAEP'},KEY,un(x.k)),A,false,['decrypt']);return JSON.parse(new TextDecoder().decode(await sub.decrypt({name:A,iv:un(x.v)},k,un(x.d))))};
+const time=()=>{const p={};for(const x of new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()))p[x.type]=+x.value;return p.hour%24+p.minute/60},today=()=>new Date().toLocaleDateString('en-CA',{timeZone:TZ});
+const label=h=>{const m=Math.round(h%1*60),x=Math.floor(h);return`${x%12||12}${m?':'+String(m).padStart(2,'0'):''} ${x%24>11?'PM':'AM'}`};
+const mins=t=>{const m=/^(\d+)(?::(\d\d))? ?(AM|PM)$/i.exec(t||'');return m?(m[1]%12)+(/pm/i.test(m[3])?12:0)+(m[2]||0)/60:null};
+const nice=d=>new Date(d+'T12:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'short',day:'numeric'});
+
+// Today's levers come from the morning run, in data/levers.json. If they are more than a day old, the day's own list stands in.
+const dayOf=html=>{const m=/const DAY=(\{[\s\S]*?\n\});/.exec(html);if(!m)return null;try{return JSON.parse(m[1].replace(/"(?:[^"\\]|\\.)*"|([A-Za-z_]\w*)(?=\s*:)|,(?=\s*[}\]])/g,(x,k)=>k?`"${k}"`:x==','?'':x))}catch{return null}};
+async function levers(){
+ const v=await read('levers.json').catch(()=>null),age=v?.date?(Date.parse(today())-Date.parse(v.date))/864e5:9;
+ if(age<=1&&v.levers?.length)return{date:v.date,list:v.levers.map(x=>({t:x.move,step:x.step,why:x.why}))};
+ const day=dayOf((await read('view-todo.json')).html);if(!day)return null;
+ const L=Object.values(day.items).flat();return{plain:true,date:day.date,list:L.filter(i=>i.core).concat(L.filter(i=>!i.core)).map(i=>({t:i.t}))}}
+async function digest(){
+ const out=[],news=(await read('view-news.json').catch(()=>null))?.docs||{},k=Object.keys(news).filter(k=>k.startsWith('editions/')).sort().pop(),e=k&&news[k].data;
+ for(const s of e?.stories||[])out.push({kick:'News, '+nice(e.date||k.slice(9)),t:s.title,p:s.what||s.short,art:s.art});
+ const d=(await get('index.json').catch(()=>null))?.days?.[0],T=d&&await read(d+'.json').catch(()=>null),top=T&&(T.frontiers.find(f=>f.id==T.pick)||T.frontiers[0]);
+ if(top)out.push({kick:'Top find',t:top.title,p:top.what,mark:'★'});if(T?.tip)out.push({kick:'Quick tip',t:T.tip.title,p:T.tip.what,mark:'!'});
+ return out}
+// Only plain colors and path letters reach the drawing.
+const art=a=>{const c=x=>/^#[0-9a-f]{3,8}$/i.test(x)?x:'none',p=x=>/^[\d\s.,a-z+-]*$/i.test(x)?x:'';return`<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="${c(a.bg)}"/>${(a.d||[]).map(([k,d,w])=>`<path d="${p(d)}" ${+w?`fill="none" stroke="${c(k)}" stroke-width="${+w}" stroke-linecap="round" stroke-linejoin="round"`:`fill="${c(k)}"`}/>`).join('')}</svg>`};
+
+let D={},at=0,good=0;
+const paint=()=>{const L=D.levers,l=(L?.list||[]).slice(0,3),old=L?.date&&L.date!=today();
+ $('#levers').innerHTML=`<h2>${old?'From '+nice(L.date):L?.plain?'Today’s list':l.length==1?'Today’s biggest lever':'Today’s biggest levers'}</h2>${l.length?`<ol>${l.map((x,i)=>`<li><i>${i+1}</i><div><b>${esc(x.t)}</b>${!i&&(x.step||x.why)?`<p>${x.step?'Start: '+esc(x.step):esc(x.why)}</p>`:''}</div></li>`).join('')}</ol>`:'<p>Nothing is set.</p>'}`;
+ const K=D.cal,fresh=K?.events&&Date.now()-new Date(K.made)<36*36e5,t=today(),h=time();let e=fresh?K.events.filter(x=>x.d==t):[],head='Today',left=e.filter(x=>x.at==''||mins(x.at)==null||mins(x.at)>=h-.5);
+ if(fresh&&!left.length){const d=K.events.map(x=>x.d).filter(d=>d>t).sort()[0];if(d){e=K.events.filter(x=>x.d==d);head='Next, '+nice(d)}}else e=left;e=e.filter(x=>!x.at).concat(e.filter(x=>x.at));
+ $('#cal').innerHTML=fresh?`<h2>${head}</h2>${e.length?`<ul>${e.slice(0,5).map(x=>`<li><b>${esc(x.at||'All day')}</b><span>${esc(x.t)}</span></li>`).join('')}</ul>`:'<p class="none">Nothing on the calendar</p>'}`:''};
+const tick=()=>{const h=time(),n=new Date(),B=D.home?.blocks||[],night=h>=21||h<5.5,[c,ap]=n.toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).split(/\s/);
+ $('#clock').innerHTML=`${c}<small>${ap}</small>`;$('#date').textContent=n.toLocaleDateString('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric'});
+ $('#night').hidden=!night||!KEY;$('#night b').textContent=c;$('#night p').textContent=D.home?.night||'Time to sleep';
+ let a=5.5;const on=B.find(b=>h<b[0]),nx=B[B.indexOf(on)+1];$('#now').textContent=on?on[1]:'';$('#next').textContent=on?`until ${label(on[0])}${nx?', then '+nx[1].replace(/^./,x=>x.toLowerCase()):', then stop'}`:'';
+ const end=B.length?B[B.length-1][0]:21;$('#bar').innerHTML=B.map(b=>{const w=b[0]-a;a=b[0];return`<i class="${b==on?'on':h>=b[0]?'past':''}" style="flex:${w}"></i>`}).join('')+(on?`<u style="left:${(h-5.5)/(end-5.5)*100}%"></u>`:'');
+ const m=Math.floor(Date.now()/6e4),r=[[0,0],[.4,.2],[.2,.5],[-.3,.4],[-.4,-.1],[-.1,-.5],[.3,-.4]][Math.floor(m/3)%7];document.documentElement.style.setProperty('--dx',`calc(${r[0]}*var(--u))`);document.documentElement.style.setProperty('--dy',`calc(${r[1]}*var(--u))`);
+ $('#note').textContent=good&&Date.now()-good>36e5?'Offline since '+new Date(good).toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}):''};
+const card=()=>{const K=D.digest||[],k=$('#know');k.hidden=!K.length;if(!K.length)return;const x=K[at%K.length];k.classList.add('swap');setTimeout(()=>{k.querySelector('.art').innerHTML=x.art?art(x.art):esc(x.mark||'');k.querySelector('small').textContent=x.kick;k.querySelector('b').textContent=x.t;k.querySelector('p').textContent=x.p;$('#dots').innerHTML=K.map((_,i)=>`<i class="${i==at%K.length?'on':''}"></i>`).join('');k.classList.remove('swap')},600)};
+const load=async()=>{const n={home:await read('home.json'),levers:await levers().catch(()=>null),cal:await read('cal.json').catch(()=>null),digest:await digest()};D=n;good=Date.now();paint();tick();card()};
+const awake=async()=>{$('#awake').play().catch(()=>{});try{await navigator.wakeLock.request('screen')}catch{}};
+const start=async()=>{await load();$('#lock').hidden=true;$('#tv').hidden=false;tick();awake();
+ setInterval(()=>{tick();if(new Date().getMinutes()%5==0)paint()},2e4);setInterval(()=>{at++;card()},4e4);setInterval(()=>load().catch(()=>{}),6e5);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();load().catch(()=>{})}});
+ const flip=()=>{document.body.classList.toggle('guest');awake()};document.addEventListener('click',flip);document.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' ')flip()})};
+$('#f').onsubmit=async e=>{e.preventDefault();const b=$('#b'),m=$('#m');b.disabled=true;b.textContent='Opening…';m.textContent='This can take up to a minute on a TV.';
+ try{KEY=await unlock($('#p').value.trim().toLowerCase());if(!KEY){m.textContent='That password didn’t work. Try again.';return}try{await store('readwrite',s=>s.put(KEY,'key2'))}catch{}$('#p').value='';await start()}catch{m.textContent='The page couldn’t load. Check the TV’s internet and try again.'}finally{b.disabled=false;b.textContent='Open'}};
+(async()=>{try{KEY=await store('readonly',s=>s.get('key2'));if(KEY)return await start()}catch{if(KEY){$('#m').textContent='Couldn’t load. Trying again in a minute.';setTimeout(()=>location.reload(),6e4)}}$('#p').focus()})();
+}</script>
+</body>
+</html>

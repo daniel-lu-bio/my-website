@@ -26,7 +26,7 @@ a{color:var(--me);text-underline-offset:3px}
 svg{display:block;width:100%;height:auto;overflow:visible}svg [data-i],svg [data-f]{cursor:pointer}
 .head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-top:clamp(20px,3vw,34px);padding-bottom:18px}
 .pill{min-height:44px;padding:0 16px;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:22px}.pill[aria-pressed=true],.pill[aria-current=page]{background:var(--me);border-color:var(--me);color:var(--bg);font-weight:500}
-.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}@media(max-width:430px){.head .pills{gap:6px}.head .pill{padding:0 9px}}
 .row{display:grid;grid-template-columns:5.1em minmax(0,1fr);gap:8px;width:100%;min-height:44px;align-items:center;border-top:1px solid var(--line);padding:7px 0;line-height:1.35}
 .row span{color:var(--soft);font-size:14px}.row b{font-weight:400}.row.core b{font-weight:700}.row em{font-style:normal;color:var(--soft);font-size:14px}
 .one{grid-template-columns:minmax(0,1fr)}.row[aria-pressed=true] b{color:var(--me);text-decoration:underline;text-underline-offset:4px}
@@ -78,7 +78,7 @@ summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border
 <p id="m" role="alert"></p>
 </form></div>
 <div id="app" hidden>
-<header class="in head"><h1 id="title"></h1><nav class="pills" aria-label="Views"><a class="pill" href="#home" data-v="home">Home</a><a class="pill" href="#today" data-v="today">Ideas</a><a class="pill" href="#projects" data-v="lab">Projects</a><button class="pill" id="out">Lock</button></nav></header>
+<header class="in head"><h1 id="title"></h1><nav class="pills" aria-label="Views"><a class="pill" href="#home" data-v="home">Home</a><a class="pill" href="#today" data-v="today">Ideas</a><a class="pill" href="#status" data-v="status">Status</a><a class="pill" href="#projects" data-v="lab">Projects</a><button class="pill" id="out">Lock</button></nav></header>
 <main><div id="home"></div><div id="today" hidden></div><div id="view" hidden></div></main>
 </div>
 <script>{
@@ -192,7 +192,7 @@ async function view(n,more){
   const talk=n=='talk'?'<style>#talk,#f{display:none!important}</style>':'';
   const code='<script>('+inside+')('+J(docs)+','+J(start)+','+J(links)+')<\/script>'+talk,html=o.html.replaceAll('location.hash','(window.H||"")');
   const f=document.createElement('iframe');f.title=CONF.apps[n][0];f.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox');f.srcdoc=/<head>/i.test(html)?html.replace(/<head>/i,m=>m+code):code+html;
-  const bar=document.createElement('div');bar.className='bar';const say=()=>{const c=Object.keys(mine).length,u=CONF.apps[n][1],up=n=='lab'&&more,a=document.createElement('a'),s=document.createElement('span');a.href=up?'#projects':'#home';a.textContent=up?'‹ Projects':'‹ Home';s.textContent=n=='lab'||n=='map'?'':'Updated '+new Date(o.made).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});bar.replaceChildren(a,s);
+  const bar=document.createElement('div');bar.className='bar';const say=()=>{const c=Object.keys(mine).length,u=CONF.apps[n][1],up=n=='lab'&&more,a=document.createElement('a'),s=document.createElement('span');a.href=up?'#projects':'#home';a.textContent=up?'‹ Projects':'‹ Home';s.textContent=n=='lab'||n=='map'||n=='status'?'':'Updated '+new Date(o.made).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});bar.replaceChildren(a,s);
    if(c){const b=document.createElement('button');b.textContent=`Copy ${c} change${c>1?'s':''}`;b.onclick=async()=>{try{await navigator.clipboard.writeText(`Save these changes from my website to the database of my ${CONF.apps[n][0]} page: ${u}\nEach line is a document path and its new data. null means delete it.\n\n${Object.entries(mine).map(([p,m])=>p+' '+JSON.stringify(m.data)).join('\n')}`);b.textContent='Paste into Claude'}catch{b.textContent='Couldn’t copy'}setTimeout(say,2500)};bar.append(b)}
    else if(n=='talk'){const t=document.createElement('a');t.href=u;t.target='_blank';t.rel='noopener';t.textContent='Talk';bar.append(t)}};
   view.on=async e=>{if(e.source!=f.contentWindow||!e.data)return;const{go,save,data}=e.data;if(typeof go=='string'&&/^[a-z0-9/-]*$/.test(go)){location.hash=go;return}
@@ -201,10 +201,10 @@ async function view(n,more){
  }catch{if(me==turn){shown='';box.innerHTML='<div class="bar"><a href="#home">‹ Home</a><span></span></div><p class="in" style="padding-block:20px">This page didn’t open. Check your connection, then go back and try again.</p>'}}
 }
 addEventListener('message',e=>view.on?.(e));
-const route=h=>{const m=/^(?:app\/(todo|people|talk|play|map)|(projects))(?:\/([a-z0-9-]+))?$/.exec(h);return m?[m[1]||'lab',m[3]]:null};
+const route=h=>{const m=/^(?:app\/(todo|people|talk|play|map)|(projects)|(status))(?:\/([a-z0-9-]+))?$/.exec(h);return m?[m[1]||(m[2]?'lab':'status'),m[4]]:null};
 let T,dates=[],date;const title=()=>{const h=location.hash.slice(1),app=route(h),v=app?app[0]:h=='today'?h:'home';for(const x of['home','today'])$('#'+x).hidden=x!=v;$('#view').hidden=!app;document.body.classList.toggle('app',!!app);if(app)view(...app);else{shown='';turn++;view.on=null;$('#view').replaceChildren()}if(v=='home')homeView.draw?.();document.querySelectorAll('[data-v]').forEach(a=>a.dataset.v==v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#title').textContent=app?CONF.apps[v][0]:v=='home'?'Home base':date==new Date().toLocaleDateString('en-CA')?'Today’s ideas':'Ideas for '+nice(date,{weekday:'long',month:'short',day:'numeric'});document.title=$('#title').textContent};
 const go=async d=>{T=DAYS[d]??=await read(d+'.json');date=d;todayView(T,$('#today'),dates,go);title()};
-const open=async()=>{dates=(await get('index.json')).days;CONF=await read('home.json');await go(dates[0]);homeView($('#home'),T,CONF);$('#lock').hidden=true;$('#app').hidden=false;title()};
+const open=async()=>{dates=(await get('index.json')).days;CONF=await read('home.json');CONF.apps.status??=['All projects',''];await go(dates[0]);homeView($('#home'),T,CONF);$('#lock').hidden=true;$('#app').hidden=false;title()};
 addEventListener('hashchange',()=>{if(!$('#app').hidden){title();scrollTo(0,0)}});
 $('#out').onclick=async()=>{try{await store('readwrite',s=>s.clear())}catch{}location.replace(location.pathname);location.reload()};
 $('#f').addEventListener('submit',async e=>{e.preventDefault();const b=$('#b'),m=$('#m');b.disabled=true;b.textContent='Opening…';m.textContent='';

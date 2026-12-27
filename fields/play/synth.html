@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Pocket synth you can build</title>
+<meta name="description" content="Play eight notes, watch the electricity make each one, and see how to build the real thing with two chips and a battery.">
+<link rel="canonical" href="https://daniel-lu.com/fields/physics.html">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ff8438;--ink:#21120a;--pap:#fff6ee;--hot:#1b3fd6;--dim:#4b2a17}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 'Space Grotesk',system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;touch-action:manipulation}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+main{max-width:1080px;margin:auto;padding:max(22px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 60px;display:grid;gap:30px}
+h1{font-size:clamp(34px,7vw,58px);line-height:1;letter-spacing:-.04em;margin:0 0 8px}h2{font-size:26px;line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}p{margin:0 0 10px;max-width:62ch}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 400px;gap:34px 48px;align-items:start}#board{grid-column:2;grid-row:1/9;position:sticky;top:20px}}
+#scope{display:block;width:100%;height:120px;background:var(--ink);border-radius:18px}
+#keys{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:12px 0;user-select:none;-webkit-user-select:none;touch-action:none}#keys button{height:clamp(110px,24vw,170px);border-radius:6px 6px 14px 14px;background:var(--pap);font-weight:700;font-size:18px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;pointer-events:none}#keys .on{background:var(--hot);color:#fff}
+.knobs{display:grid;grid-template-columns:1fr 1fr;gap:18px}.knobs label{display:block;font-weight:500}.knobs input{display:block;width:100%;min-height:36px;accent-color:var(--ink)}
+.card{background:var(--pap);border-radius:22px;padding:16px}#pic{display:block;width:100%;height:min(58vh,560px);touch-action:pan-y}#pic [data-p]{cursor:pointer}
+.off{opacity:.16}.hit{filter:drop-shadow(0 0 3px var(--hot)) drop-shadow(0 0 5px var(--hot))}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row button{min-height:44px;padding:0 16px;border-radius:22px;background:#ffd9bf;font-weight:700}.row .main{background:var(--ink);color:#fff}.row button:disabled{opacity:.4;cursor:default}
+#info{min-height:7.6em;margin-top:12px}#info b{display:block;font-size:19px}#info ul{margin:4px 0;padding-left:20px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:7px 8px 7px 0;border-top:1px solid #2112;vertical-align:top}th{border:0;font-weight:500;color:var(--dim)}td:first-child{font-weight:700}
+.bar{display:grid;grid-template-columns:2ch 1fr 9ch;gap:10px;align-items:center;padding:3px 0;font-variant-numeric:tabular-nums}.bar b{font-weight:700}.bar i{height:14px;border-radius:7px;background:linear-gradient(90deg,#0000 49.6%,var(--ink) 49.6% 50.4%,#0000 50.4%),#ffd9bf;position:relative}.bar i::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:var(--hot);top:1px;left:calc(50% + var(--c)*2.4% - 6px)}
+a{color:inherit}
+</style></head><body><a href="../physics.html" style="display:block;background:#14213f;color:#fff;padding:11px 16px;font:600 15px/1.4 system-ui,sans-serif;text-decoration:none">← Back to Physics</a><main>
+<section><h1>Pocket synth you can build</h1><p>Eight notes, two chips, one battery. Play it here first. Then build the real one on a breadboard, with no soldering.</p>
+<canvas id="scope" role="img" aria-label="Scope showing the note being made"></canvas><div id="keys" role="group" aria-label="Keys"></div>
+<div class="knobs"><label>Volume<input id="vol" type="range" min="0" max="1" step=".01" value=".6"></label><label>Tone<input id="tone" type="range" min="0" max="1" step=".01" value=".25"></label></div>
+<p id="how" style="margin-top:8px">Blue is the capacitor filling and emptying. White is what the timer sends out. Hold a key to see the path light up on the board.</p></section>
+<section id="board" class="card"><h2 id="bt">The board</h2><svg id="pic" role="group" aria-label="Breadboard with every part"></svg><div id="info" role="status"></div><div class="row"><button class="main" id="next">Start building</button><button id="prev">Back</button><button id="whole" hidden>Whole board</button></div></section>
+<section><h2>Will it be in tune?</h2><p>Claude ran this exact wiring through ngspice, a circuit simulator. Once A is tuned, every note lands within 8 cents of true pitch. One piano key to the next is 100 cents.</p><div id="tune"></div>
+<p style="margin-top:12px">Real resistors vary by up to 1%, so Claude also tried 20,000 random sets of parts. In 95% of them, the worst note was off by 12 cents or less. The pitch holds as the battery drops from 9.5 to 6 volts.</p>
+<p>It draws about 5 mA when silent and about 140 mA while a note plays at half volume, so unplug the battery when you’re done.</p>
+<p><b>What this doesn’t prove:</b> nobody has built it yet. The timer and amplifier are simplified models, so loudness and tone will differ from what you hear here. A program compared every hole in the picture with the circuit design, and all 25 connections match.</p></section>
+<section class="card" id="parts"><h2>Parts list</h2><p>Chip prices are DigiKey’s for one piece, checked December 26, 2026: <a href="https://www.digikey.com/en/products/detail/texas-instruments/LMC555CN-NOPB/32623">LMC555CN</a> at $2.38 and <a href="https://www.digikey.com/en/products/detail/texas-instruments/LM386N-1-NOPB/6284">LM386N-1</a> at $1.38. The rest aren’t priced. They are generic parts from many makers.</p><table id="bom"></table><div class="row" style="margin-top:12px"><button class="main" id="copy">Copy parts list</button></div></section>
+</main><script>// The whole instrument as holes on a full-size breadboard. The drawing, the wiring check, and the simulation all read this one list.
+// Hole names: a..j + row 1 to 63. Rails: L+ L- on the left, R+ R- on the right, then a row number.
+const KEYS=[['C',261.63],['D',293.66],['E',329.63],['F',349.23],['G',392],['A',440],['B',493.88],['C',523.25]],TAP=k=>30+4*k;
+const CHAIN=[3000,2700,1200,2200,2000,1800,820]; // between neighboring keys, low C first
+const PARTS=[
+ {id:'U1',v:'LMC555',t:'chip',pins:{1:'e3',2:'e4',3:'e5',4:'e6',5:'f6',6:'f5',7:'f4',8:'f3'}},
+ {id:'U2',v:'LM386',t:'chip',pins:{1:'e14',2:'e15',3:'e16',4:'e17',5:'f17',6:'f16',7:'f15',8:'f14'}},
+ {id:'C1',v:100e-9,t:'cap',a:'b4',b:'L-4',why:'Fills and empties to make the note'},
+ {id:'C2',v:100e-9,t:'cap',a:'b5',b:'b8',why:'Lets only the sound through'},
+ {id:'C3',v:100e-9,t:'cap',a:'i3',b:'R-3',why:'Keeps the timer’s power steady'},
+ {id:'C4',v:100e-9,t:'cap',a:'j6',b:'R-6',why:'Keeps the timer’s reference steady'},
+ {id:'C5',v:47e-9,t:'cap',a:'j21',b:'R-21',why:'Tone'},
+ {id:'C6',v:47e-9,t:'cap',a:'i12',b:'R-12',why:'Stops the amplifier squealing'},
+ {id:'C7',v:220e-6,t:'elco',a:'i17',b:'i18',why:'Feeds the speaker'},
+ {id:'C8',v:220e-6,t:'elco',a:'L+10',b:'L-10',why:'Power reserve for loud notes'},
+ {id:'R1',v:12000,t:'res',a:'d4',b:'d9',why:'Sets the highest note'},
+ {id:'R2',v:100000,t:'res',a:'c8',b:'c12',why:'Turns the signal down for the amplifier'},
+ {id:'R3',v:10,t:'res',a:'h17',b:'h12',why:'Stops the amplifier squealing'},
+ ...CHAIN.map((v,k)=>({id:'R'+(4+k),v,t:'res',a:'cd'[k%2]+TAP(k),b:'cd'[k%2]+TAP(k+1),why:`From ${KEYS[k+1][0]} down to ${KEYS[k][0]}`})),
+ {id:'P1',v:5000,t:'pot',a:'c61',w:'c62',b:'c63',why:'Tunes all the notes together'},
+ {id:'P2',v:10000,t:'pot',a:'c19',w:'c20',b:'c21',why:'Volume'},
+ {id:'P3',v:10000,t:'pot',a:'h19',w:'h20',b:'h21',why:'Tone'},
+ ...KEYS.map((k,i)=>({id:'S'+(i+1),v:k[0],t:'key',a:'e'+TAP(i),b:'f'+(TAP(i)+2)})),
+ {id:'SPK',v:8,t:'spk',a:'j18',b:'R-18'},{id:'BAT',v:9,t:'bat',a:'L+1',b:'L-1'},
+];
+const WIRES=[['L-2','R-2'],['a3','L-3'],['j3','L+3'],['a6','L+6'],['c4','g5'],['a5','R+34'],['a9','a63'],['b61','b62'],['a58','a61'],
+ ['a12','b19'],['a21','L-21'],['d20','g19'],['i20','i21'],['g20','d16'],['a15','L-15'],['a17','L-17'],['j16','L+16'],...KEYS.map((_,i)=>['j'+(TAP(i)+2),'R+'+(TAP(i)+2)])];
+const strip=h=>/^[LR]/.test(h)?h.slice(0,2):(h[0]<'f'?'l':'r')+h.slice(1);
+function nets(){const up={},f=x=>{up[x]??=x;return up[x]==x?x:up[x]=f(up[x])};for(const[a,b]of WIRES)up[f(strip(a))]=f(strip(b));return h=>f(strip(h))}
+if(typeof module!='undefined')module.exports={KEYS,TAP,CHAIN,PARTS,WIRES,strip,nets};
+</script><script>{const $=i=>document.getElementById(i),SIM={"trim":0.317,"f":[260.9,293,329.3,348.9,391.2,439.9,495.2,525.7],"cents":[-4.7,-3.8,-1.6,-1.8,-3.7,-0.6,4.7,8],"K":[0.7124,0.7122,0.7115,0.7119,0.7121,0.7128,0.7134,0.7141],"mA":[140,141,141,142,141,139,136,135]},NS='http://www.w3.org/2000/svg',mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p?.append(e);return e};
+const ohm=v=>v>=1000?(v/1000)+'k':v+' ohm',val=p=>p.t=='res'?ohm(p.v)+' resistor':p.t=='cap'?Math.round(p.v*1e9)+' nF capacitor':p.t=='elco'?Math.round(p.v*1e6)+' µF capacitor':p.t=='pot'?(p.id=='P1'?'5k trimmer':'10k knob'):p.t=='key'?'Button, '+(p.id=='S8'?'high C':p.id=='S1'?'low C':p.v):p.t=='chip'?p.v+' chip':p.t=='spk'?'8 ohm speaker':'9 V battery';
+const WHY={U1:'The timer. It flips on and off as C1 fills and empties, and each flip pushes the speaker.',U2:'The amplifier. It makes the signal strong enough for a speaker.',SPK:'Turns the signal into sound.',BAT:'Connect it last.'};
+// Drawing: one unit is one hole.
+const U=20,X={L1:0,L2:1,a:3,b:4,c:5,d:6,e:7,f:10,g:11,h:12,i:13,j:14,R1:16,R2:17},at=h=>{const r=/^[LR]/.test(h);return[(r?X[h[0]+(h[1]=='+'?1:2)]:X[h[0]])*U+30,+h.slice(r?2:1)*U]},svg=$('pic'),pick=h=>/^[LR]/.test(h)?`the ${h[0]=='L'?'left':'right'} ${h[1]=='+'?'red':'blue'} rail, near row ${h.slice(2)}`:h;
+mk('rect',{x:8,y:2,width:384,height:64*U-4,rx:10,fill:'#fff',stroke:'#e6d6c8'},svg);mk('rect',{x:30+8*U-4,y:10,width:U+8,height:63*U-10,fill:'#f0e4da'},svg);
+for(const[k,c]of[['L1','#d6352b'],['L2','#2456c9'],['R1','#d6352b'],['R2','#2456c9']])mk('path',{d:`M${X[k]*U+30+(k[1]==1?-9:9)} 14V${63*U}`,stroke:c,'stroke-width':1.6},svg);
+let d='';for(let r=1;r<64;r++)for(const k in X)if(k.length==1||(r-1)%6!=5)d+=`M${X[k]*U+27.500} ${r*U-2.500}h5v5h-5z`;mk('path',{d,fill:'#c9b9ab'},svg);
+const txt=(s,x,y,a,p)=>{const t=mk('text',{x,y,'font-size':9,'text-anchor':'middle','font-family':'Space Grotesk,sans-serif',fill:'#7a6353',...a},p);t.textContent=s;return t};
+for(let r=1;r<64;r++)if(r==1||r%5==0)txt(r,30+8.500*U,r*U+3,{},svg);for(const k of'abcdefghij')txt(k,X[k]*U+30,11,{},svg);
+const COL=['#000','#7a4a21','#d6352b','#ff8a1f','#f3c418','#2f9e4f','#2456c9','#8a3fc0','#8b8b8b','#fff'],bands=v=>{let e=0,x=v;while(x>=100){x/=10;e++}while(x<10){x*=10;e--}const n=Math.round(x);return[COL[n/10|0],COL[n%10],e<0?'#c79a3a':COL[e],'#7a4a21']};
+const G={},WG=[],grp=(id)=>mk('g',{'data-p':id,tabindex:0,role:'button'},svg);
+WIRES.forEach(([a,b],i)=>{const g=grp('w'+i),[x,y]=at(a),[u,v]=at(b),up=h=>/[+]/.test(h),c=up(a)||up(b)?(i>16||i==5?'#e07a00':'#d6352b'):/-/.test(a+b)?'#222':['#2f9e4f','#8a3fc0','#0f8f9c','#c2347f'][i%4],dx=x==u?(y==v?0:x<200?-Math.min(34,Math.abs(v-y)*.16+7):14):0;const D=`M${x} ${y}Q${(x+u)/2+dx*2} ${(y+v)/2+(dx?0:-7)} ${u} ${v}`;mk('path',{d:D,fill:'none',stroke:'#fff0','stroke-width':14},g);mk('path',{d:D,fill:'none',stroke:c,'stroke-width':4,'stroke-linecap':'round'},g);g.setAttribute('aria-label',`Wire from ${pick(a)} to ${pick(b)}`);WG[i]=g});
+for(const p of PARTS){const g=G[p.id]=grp(p.id);g.setAttribute('aria-label',val(p));if(p.t=='chip'){const[x,y]=at(p.pins[1]),[u,v]=at(p.pins[5]);for(const h of Object.values(p.pins)){const[a,b]=at(h);mk('rect',{x:a-4,y:b-3,width:8,height:6,fill:'#9a9a9a'},g)}mk('rect',{x:x+5,y:y-9,width:u-x-10,height:v-y+18,rx:3,fill:'#1c1c1e'},g);mk('path',{d:`M${(x+u)/2-6} ${y-9}a6 6 0 0 0 12 0z`,fill:'#6a6a6d'},g);txt(p.v,(x+u)/2,(y+v)/2+3,{fill:'#fff','font-size':8.500},g);continue}
+ const[x,y]=at(p.a),[u,v]=at(p.b);
+ if(p.t=='key'){const cy=(y+v)/2;mk('path',{d:`M${x} ${y}V${v}M${u} ${y}V${v}`,stroke:'#aaa','stroke-width':4},g);mk('rect',{x:x+4,y:cy-24,width:u-x-8,height:48,rx:5,fill:'#2b2b2e'},g);mk('circle',{cx:(x+u)/2,cy,r:15,fill:'#ff8438'},g);txt(p.v,(x+u)/2,cy+5,{fill:'#21120a','font-size':14,'font-weight':700},g)}
+ else if(p.t=='pot'){mk('rect',{x:x-13,y:y-12,width:26,height:v-y+24,rx:5,fill:p.id=='P1'?'#2456c9':'#3a3a3d'},g);mk('circle',{cx:x,cy:(y+v)/2,r:p.id=='P1'?7:11,fill:'#ddd'},g);mk('path',{d:`M${x} ${(y+v)/2}v-8`,stroke:'#222','stroke-width':3},g);txt(p.id=='P1'?'tune':p.id=='P2'?'vol':'tone',x,v+22,{fill:'#21120a','font-weight':700},g)}
+ else if(p.t=='spk'||p.t=='bat'){const s=p.t=='spk',cx=s?u-24:x+26,cy=s?y+34:-10;mk('path',{d:`M${x} ${y}L${cx-5} ${cy}M${u} ${v}L${cx+5} ${cy}`,stroke:'#222','stroke-width':3,fill:'none'},g);if(s){mk('circle',{cx,cy:cy+16,r:24,fill:'#2b2b2e'},g);mk('circle',{cx,cy:cy+16,r:10,fill:'#777'},g);txt('speaker',cx,cy+50,{fill:'#21120a','font-weight':700},g)}else{mk('rect',{x:cx-34,y:-44,width:84,height:38,rx:5,fill:'#21120a'},g);txt('9 V',cx+8,-20,{fill:'#fff','font-size':14},g)}}
+ else{const mx=(x+u)/2,my=(y+v)/2,L=Math.hypot(u-x,v-y),A=Math.atan2(v-y,u-x)*180/Math.PI;mk('path',{d:`M${x} ${y}L${u} ${v}`,stroke:'#9a9a9a','stroke-width':3},g);mk('path',{d:`M${x} ${y}L${u} ${v}`,stroke:'#fff0','stroke-width':18},g);const q=mk('g',{transform:`translate(${mx} ${my}) rotate(${A})`},g);
+  if(p.t=='res'){const w=Math.min(46,L-14);mk('rect',{x:-w/2,y:-7,width:w,height:14,rx:6,fill:'#e8d3a8'},q);bands(p.v).forEach((c,i)=>mk('rect',{x:-w/2+7+i*(w-18)/3,y:-7,width:4,height:14,fill:c},q))}
+  else if(p.t=='elco'){mk('circle',{r:13,fill:'#22335c'},q);mk('path',{d:'M7 -11A13 13 0 0 1 7 11z',fill:'#cfd6e8'},q);const t=txt('+',-6,4,{fill:'#fff','font-size':13},q)}
+  else mk('ellipse',{rx:10,ry:7,fill:p.v<9e-8?'#d99a2b':'#e0662a'},q)}}
+const ST=[['Place the two chips','The notch points to row 1. Press gently until they sit flat over the center gap.',['U1','U2'],[]],['Bring in power','Red wires carry 9 volts. Black wires go to the blue rail. Don’t connect the battery yet.',[],[0,1,2,3,14,15,16]],['Make the timer tick','C1 sets the pitch, so use a 5% film or C0G part there.',['C1','C3','C4','R1'],[4]],['Add the eight buttons','Each one straddles the gap. Low C is nearest the chips.',['S1','S2','S3','S4','S5','S6','S7','S8'],[]],['Add the note resistors','Each one adds a little time, so every key farther along the chain plays lower.',['R4','R5','R6','R7','R8','R9','R10'],[]],['Add the tuner','One turn here moves every note together.',['P1'],[6,7,8]],['Wire the buttons','The right red rail isn’t power here. It only links the buttons, so never connect the battery to it.',[],[5,...KEYS.map((_,i)=>17+i)]],['Add volume and tone','If a knob won’t fit, run three short wires to it.',['C2','R2','P2','P3','C5'],[9,10,11,12,13]],['Add the speaker','The stripe on each blue capacitor marks its minus side. Use a speaker rated for 1 watt.',['C7','R3','C6','C8','SPK'],[]],['Connect the battery','Hold A and turn the trimmer until a tuner app reads 440. The other seven notes follow. If a chip gets hot, unplug it and check that step again.',['BAT'],[]]];
+let step=-1;const box=(ids,ws)=>{let a=99,b=0;const f=h=>{const y=at(h)[1]/U;a=Math.min(a,y);b=Math.max(b,y)};for(const i of ids){const p=PARTS.find(p=>p.id==i);(p.pins?Object.values(p.pins):[p.a,p.b]).forEach(f)}ws.forEach(i=>WIRES[i].forEach(f));return[a,b]};
+const seen=(x0,x1)=>svg.setAttribute('viewBox',`-10 ${x0*U} 420 ${(x1-x0)*U}`);
+function show(){const S=ST[step],up=S?ST.slice(0,step+1):ST,P=new Set(up.flatMap(s=>s[2])),W=new Set(up.flatMap(s=>s[3]));for(const id in G){G[id].classList.toggle('off',!P.has(id));G[id].classList.toggle('hit',!!S&&S[2].includes(id))}WG.forEach((g,i)=>{g.classList.toggle('off',!W.has(i));g.classList.toggle('hit',!!S&&S[3].includes(i))});
+ if(S){let[a,b]=box(S[2],S[3]);const m=Math.max(18,b-a+6),c=(a+b)/2;a=Math.max(-3,c-m/2);seen(a,Math.min(65,a+m));$('bt').textContent=`Step ${step+1} of 10`;const L=[...S[2].map(i=>PARTS.find(p=>p.id==i)).map(p=>`${val(p)}${p.t=='chip'?`: pin 1 in ${p.pins[1]}`:p.t=='key'?`: rows ${p.a.slice(1)} and ${p.b.slice(1)}, columns e and f`:p.t=='elco'?`: plus side in ${pick(p.a)}, minus side in ${pick(p.b)}`:p.t=='pot'?`: ${p.a}, ${p.w}, and ${p.b}`:p.t=='bat'||p.t=='spk'?`: red to ${pick(p.a)}, black to ${pick(p.b)}`:': '+pick(p.a)+' to '+pick(p.b)}`),...S[3].map(i=>'Wire: '+WIRES[i].map(pick).join(' to '))];$('info').innerHTML=`<b>${S[0]}</b>${S[1]}<ul>${[...new Set(L)].map(x=>`<li>${x}</li>`).join('')}</ul>`}
+ else{seen(-3,65);$('bt').textContent='The board';$('info').innerHTML='<b>Tap any part</b>See what it is and what it does. Or build it in 10 steps.'}
+ $('next').textContent=step<0?'Start building':step==9?'Done':'Next';$('prev').disabled=step<0;$('whole').hidden=step<0}
+$('next').onclick=()=>{step=step==9?-1:step+1;show()};$('prev').onclick=()=>{step--;show()};$('whole').onclick=()=>{step=-1;show()};
+const tell=e=>{const g=e.target.closest('[data-p]');if(!g)return;const id=g.dataset.p;document.querySelectorAll('.hit').forEach(x=>x.classList.remove('hit'));g.classList.add('hit');if(id[0]=='w')$('info').innerHTML=`<b>Wire</b>From ${WIRES[+id.slice(1)].map(pick).join(' to ')}.`;else{const p=PARTS.find(p=>p.id==id);$('info').innerHTML=`<b>${val(p)}</b>${WHY[id]||(p.t=='key'?'Connects its spot on the resistor chain to the timer’s output.':p.why+'.')}${p.pins?'':`<br>Goes from ${pick(p.a)} to ${pick(p.b)}.`}`}};
+svg.onclick=tell;svg.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();tell(e)}};
+
+// Sound: the note comes from the same resistor sums as the circuit.
+const Rt=k=>12000+5000*SIM.trim+CHAIN.slice(k).reduce((a,b)=>a+b,0),F=k=>SIM.K[k]/(Rt(k)*1e-7);let ac,osc,amp,lp,hp,now=-1,held=new Set();
+const cut=()=>{const v=+$('vol').value,t=+$('tone').value,src=1/(1/(v*1e4+1)+1/((1-v)*1e4+1));return 1/(6.2832*47e-9*(src+t*1e4+1))},loud=()=>Math.min(.32,(+$('vol').value)**1.3*.34);
+function wake(){if(!ac){ac=new(window.AudioContext||webkitAudioContext)();osc=ac.createOscillator();osc.type='square';amp=ac.createGain();amp.gain.value=0;lp=ac.createBiquadFilter();lp.type='lowpass';lp.Q.value=-3;hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=150;osc.connect(lp).connect(hp).connect(amp).connect(ac.destination);osc.start()}ac.resume()}
+function play(k){if(k==now)return;now=k;[...$('keys').children].forEach((b,i)=>b.classList.toggle('on',i==k));if(k>=0){wake();osc.frequency.setTargetAtTime(F(k),ac.currentTime,.002);lp.frequency.setTargetAtTime(cut(),ac.currentTime,.01)}amp?.gain.setTargetAtTime(k>=0?loud():0,ac.currentTime,k>=0?.004:.02);
+ if(step<0){document.querySelectorAll('.hit').forEach(x=>x.classList.remove('hit'));if(k>=0){['U1','C1','R1','P1','S'+(k+1),...CHAIN.map((_,i)=>i).filter(i=>i>=k).map(i=>'R'+(4+i))].forEach(i=>G[i].classList.add('hit'));[4,5,6,7,8,17+k].forEach(i=>WG[i].classList.add('hit'));const n=CHAIN.length-k;$('info').innerHTML=`<b>${KEYS[k][0]}, ${F(k).toFixed(0)} Hz</b>The timer pushes through ${(Rt(k)/1000).toFixed(1)}k of resistance to fill C1. ${n?'More resistance fills it slower, so the note is lower.':'That’s the least resistance, so this is the highest note.'}`}}}
+KEYS.forEach(([n],k)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-label',n+(k==7?' high':''));b.onkeydown=e=>{if((e.key==' '||e.key=='Enter')&&!e.repeat){e.preventDefault();play(k)}};b.onkeyup=()=>play(-1);$('keys').append(b)});
+const ks=$('keys'),pt={},best=()=>{const v=Object.values(pt).filter(k=>k>=0);play(v.length?Math.max(...v):-1)},hit=e=>{const r=ks.getBoundingClientRect();return Math.max(0,Math.min(7,Math.floor((e.clientX-r.left)/r.width*8)))};
+ks.onpointerdown=e=>{ks.setPointerCapture(e.pointerId);pt[e.pointerId]=hit(e);best()};ks.onpointermove=e=>{if(e.pointerId in pt){pt[e.pointerId]=hit(e);best()}};ks.onpointerup=ks.onpointercancel=e=>{delete pt[e.pointerId];best()};
+const LT='asdfghjk',dn=new Set();addEventListener('keydown',e=>{const k=LT.indexOf(e.key);if(k<0||e.repeat||e.metaKey||e.ctrlKey)return;dn.add(k);play(Math.max(...dn))});addEventListener('keyup',e=>{const k=LT.indexOf(e.key);if(k<0)return;dn.delete(k);play(dn.size?Math.max(...dn):-1)});addEventListener('blur',()=>{dn.clear();for(const i in pt)delete pt[i];play(-1)});
+$('vol').oninput=$('tone').oninput=()=>{if(ac){lp.frequency.setTargetAtTime(cut(),ac.currentTime,.01);if(now>=0)amp.gain.setTargetAtTime(loud(),ac.currentTime,.01)}};
+// Scope: three milliseconds per screen third, the capacitor between one and two thirds of the battery.
+const cv=$('scope'),cx=cv.getContext('2d');let amt=0,f0=F(0);function scope(){const w=cv.clientWidth,h=120,r=Math.min(2,devicePixelRatio);if(cv.width!=w*r){cv.width=w*r;cv.height=h*r}cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,w,h);amt+=((now>=0)-amt)*.2;if(now>=0)f0=F(now);const ln=(c,g,W)=>{cx.beginPath();for(let x=0;x<=w;x++){const t=x/w*.012*f0%1,y=g(t);x?cx.lineTo(x,y):cx.moveTo(x,y)}cx.strokeStyle=c;cx.lineWidth=W;cx.stroke()};ln('#fff6ee',t=>60-(t<.5?1:-1)*44*amt,2);ln('#7f9bff',t=>{const u=t<.5?t*2:t*2-1,e=2-1.0*2**(-u)*1,v=t<.5?1-2/3*2**-u:2/3*2**-u;return 60-(v-.5)*88*amt},3.5);requestAnimationFrame(scope)}scope();
+$('tune').innerHTML=KEYS.map(([n],k)=>`<div class="bar"><b>${n}</b><i style="--c:${SIM.cents[k]}"></i><span>${SIM.cents[k]>0?'+':'−'}${Math.abs(SIM.cents[k]).toFixed(1)} cents</span></div>`).join('');
+const kind={};for(const p of PARTS){const n=p.t=='key'?'Push button, 6 mm':p.t=='chip'?(p.v=='LMC555'?'LMC555CN timer chip':'LM386N-1 amplifier chip'):val(p);(kind[n]??=[]).push(p.id)}
+const NOTE={'100 nF capacitor':'one 5% film or C0G for C1','10k knob':'9 mm, linear','5k trimmer':'pins in one line','8 ohm speaker':'1 watt','220 µF capacitor':'16 V or more','Push button, 6 mm':'four legs'},note=n=>NOTE[n]||(/resistor/.test(n)?(n[0]=='1'&&n[1]=='0'?'5% is fine':'1%, quarter watt'):'');
+const bom=[...Object.entries(kind).map(([n,l])=>[l.length,n,note(n)]),[1,'Breadboard, 830 points',''],[1,'9 V battery clip',''],[1,'Set of jumper wires','25 used']];$('bom').innerHTML='<tr><th>Qty</th><th>Part</th><th>Note</th></tr>'+bom.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(bom.map(r=>r.join('\t')).join('\n'));b.textContent='Copied'}catch{b.textContent='Couldn’t copy'}setTimeout(()=>b.textContent='Copy parts list',1800)};
+show();window.synth={F,play,go:n=>{step=n;show()}}}
+</script></body></html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kitchen color test – Daniel Lu</title>
+<meta name="description" content="Red cabbage water changes color with acids and bases, so your kitchen becomes a small lab." />
+<link rel="canonical" href="https://daniel-lu.com/fields/chemistry.html" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Kitchen color test – Daniel Lu" />
+<meta property="og:description" content="Red cabbage water changes color with acids and bases, so your kitchen becomes a small lab." />
+<meta property="og:url" content="https://daniel-lu.com/fields/chemistry.html" />
+<meta name="twitter:card" content="summary" />
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles/style.css" />
+<link rel="stylesheet" href="fields.css" />
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Daniel Lu</a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../work.html">Work</a>
+      <a href="../projects.html">Projects</a>
+      <a href="../about.html">About</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="art" style="background:#f3e3ff"><svg viewBox="0 0 64 64" preserveAspectRatio="xMidYMid meet" style="background:#f3e3ff" aria-hidden="true"><path d="M9 14h12v32a6 6 0 0 1-12 0zM26 14h12v32a6 6 0 0 1-12 0zM43 14h12v32a6 6 0 0 1-12 0z" fill="#ffffff"/><path d="M9 28h12v18a6 6 0 0 1-12 0z" fill="#e0457b"/><path d="M26 24h12v22a6 6 0 0 1-12 0z" fill="#7a4fd0"/><path d="M43 32h12v14a6 6 0 0 1-12 0z" fill="#2f9574"/><path d="M7 12h16v4H7zM24 12h16v4H24zM41 12h16v4H41z" fill="#25323a"/></svg></div>
+<section class="wrap field"><p class="in">Chemistry</p><h1>Kitchen color test</h1><p class="lede">Can red cabbage tell an acid from a base?</p>
+<p>Red cabbage water changes color with acids and bases, so your kitchen becomes a small lab.</p>
+<p class="prompt" id="prompt">Walk me through testing 6 safe kitchen foods and drinks with red cabbage water. One step at a time. Have me guess each color first, and tell me what must never be mixed.</p>
+<div class="actions"><button class="btn solid" id="copy">Copy prompt</button></div>
+<p class="small">Not built yet. Paste the prompt into Claude or another AI to start your own.</p></section>
+<div class="wrap walk"><a href="physics.html">← Physics</a><a href="./">All fields</a><a href="engineering.html">Engineering →</a></div>
+</main>
+<footer class="wrap">
+  <a href="https://www.linkedin.com/in/daniel-lu-bio/">LinkedIn</a>
+  <a href="https://github.com/daniel-lu-bio">GitHub</a>
+  <a href="mailto:hello@daniel-lu.com">hello@daniel-lu.com</a>
+</footer>
+<script>
+document.getElementById("copy").onclick = async e => {
+  const p = document.getElementById("prompt");
+  try { await navigator.clipboard.writeText(p.textContent); e.target.textContent = "Copied"; }
+  catch { getSelection().selectAllChildren(p); e.target.textContent = "Selected, now copy it"; }
+};
+</script>
+</body>
+</html>

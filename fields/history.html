@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Life of one object – Daniel Lu</title>
+<meta name="description" content="Take one everyday object and follow it back through the people and places that made it possible." />
+<link rel="canonical" href="https://daniel-lu.com/fields/history.html" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Life of one object – Daniel Lu" />
+<meta property="og:description" content="Take one everyday object and follow it back through the people and places that made it possible." />
+<meta property="og:url" content="https://daniel-lu.com/fields/history.html" />
+<meta name="twitter:card" content="summary" />
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles/style.css" />
+<link rel="stylesheet" href="fields.css" />
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Daniel Lu</a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../work.html">Work</a>
+      <a href="../projects.html">Projects</a>
+      <a href="../about.html">About</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="art" style="background:#cfe8dc"><svg viewBox="0 0 64 64" preserveAspectRatio="xMidYMid meet" style="background:#cfe8dc" aria-hidden="true"><path d="M12 10h40v6H12zM12 48h40v6H12z" fill="#8a5a2b"/><path d="M18 16h28c0 9-10 11-10 16s10 7 10 16H18c0-9 10-11 10-16S18 25 18 16z" fill="#ffffff"/><path d="M23 22h18c-2 5-7 6-9 9-2-3-7-4-9-9zM21 48c1-6 8-7 11-9 3 2 10 3 11 9z" fill="#ff9a3d"/></svg></div>
+<section class="wrap field"><p class="in">History</p><h1>Life of one object</h1><p class="lede">Who had to exist before you could hold it?</p>
+<p>Take one everyday object and follow it back through the people and places that made it possible.</p>
+<p class="prompt" id="prompt">Pick an ordinary object with me. Trace it back in five steps, each with one place, one year, and one person or trade, and a source I can check. Let me guess each step before you show it.</p>
+<div class="actions"><button class="btn solid" id="copy">Copy prompt</button></div>
+<p class="small">Not built yet. Paste the prompt into Claude or another AI to start your own.</p></section>
+<div class="wrap walk"><a href="economics.html">← Business and economics</a><a href="./">All fields</a><a href="language.html">Languages →</a></div>
+</main>
+<footer class="wrap">
+  <a href="https://www.linkedin.com/in/daniel-lu-bio/">LinkedIn</a>
+  <a href="https://github.com/daniel-lu-bio">GitHub</a>
+  <a href="mailto:hello@daniel-lu.com">hello@daniel-lu.com</a>
+</footer>
+<script>
+document.getElementById("copy").onclick = async e => {
+  const p = document.getElementById("prompt");
+  try { await navigator.clipboard.writeText(p.textContent); e.target.textContent = "Copied"; }
+  catch { getSelection().selectAllChildren(p); e.target.textContent = "Selected, now copy it"; }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Find a planet – Daniel Lu</title>
+<meta name="description" content="A star dims a little each time a planet crosses it. Find the dips in real data, and you’ve found the planet." />
+<link rel="canonical" href="https://daniel-lu.com/fields/space.html" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Find a planet – Daniel Lu" />
+<meta property="og:description" content="A star dims a little each time a planet crosses it. Find the dips in real data, and you’ve found the planet." />
+<meta property="og:url" content="https://daniel-lu.com/fields/space.html" />
+<meta name="twitter:card" content="summary" />
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles/style.css" />
+<link rel="stylesheet" href="fields.css" />
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Daniel Lu</a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../work.html">Work</a>
+      <a href="../projects.html">Projects</a>
+      <a href="../about.html">About</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="art" style="background:#1c1440"><svg viewBox="0 0 64 64" preserveAspectRatio="xMidYMid meet" style="background:#1c1440" aria-hidden="true"><path d="M10 32a22 22 0 1 0 44 0a22 22 0 1 0-44 0z" fill="#ffb347"/><path d="M16 26a14 14 0 0 1 20-11a18 18 0 0 0-20 11z" fill="#ffd98a"/><path d="M36 36a7 7 0 1 0 14 0a7 7 0 1 0-14 0z" fill="#1c1440"/><path d="M6 10h2v2H6zM55 8h2v2h-2zM57 55h2v2h-2zM5 50h2v2H5z" fill="#ffffff"/></svg></div>
+<section class="wrap field"><p class="in">Space</p><h1>Find a planet</h1><p class="lede">Can you spot a far planet by the light it blocks?</p>
+<p>A star dims a little each time a planet crosses it. Find the dips in real data, and you’ve found the planet.</p>
+<p class="prompt" id="prompt">Help me find a known planet in public NASA star data. Give me the brightness chart and let me look for the dips first. Then help me work out how long its year is.</p>
+<div class="actions"><button class="btn solid" id="copy">Copy prompt</button></div>
+<p class="small">Not built yet. Paste the prompt into Claude or another AI to start your own.</p></section>
+<div class="wrap walk"><a href="computing.html">← Computer science</a><a href="./">All fields</a><a href="psychology.html">Psychology →</a></div>
+</main>
+<footer class="wrap">
+  <a href="https://www.linkedin.com/in/daniel-lu-bio/">LinkedIn</a>
+  <a href="https://github.com/daniel-lu-bio">GitHub</a>
+  <a href="mailto:hello@daniel-lu.com">hello@daniel-lu.com</a>
+</footer>
+<script>
+document.getElementById("copy").onclick = async e => {
+  const p = document.getElementById("prompt");
+  try { await navigator.clipboard.writeText(p.textContent); e.target.textContent = "Copied"; }
+  catch { getSelection().selectAllChildren(p); e.target.textContent = "Selected, now copy it"; }
+};
+</script>
+</body>
+</html>

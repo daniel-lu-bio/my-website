@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Slice a beating heart</title>
+<meta name="description" content="Turn a beating heart, slice it open, and tap a part to learn what it does. Then try three levels: find the part, follow the blood, and spot what’s wrong.">
+<link rel="canonical" href="https://daniel-lu.com/fields/medicine.html">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#06282b;--ink:#eefaf7;--dim:#a9cfca;--panel:#0b3a3ee6;--line:#2a6667;--hot:#ff5a4d;--ok:#8fe3b0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#062b2e;color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+header{padding:12px 16px 0;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;position:relative;z-index:2}
+h1{font-size:clamp(20px,3vw,30px);line-height:1.05;font-weight:800;margin:0}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+button{font:600 15px Figtree,system-ui,sans-serif;color:var(--ink);background:#0f4649;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 13px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#06282b;border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd2a8;outline-offset:2px}
+main{flex:1;position:relative;min-height:0}
+canvas#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#card{position:absolute;left:16px;top:14px;width:min(300px,calc(100% - 32px));background:var(--panel);border-radius:14px;padding:14px 16px;pointer-events:none}
+#card h2{margin:0 0 4px;font-size:20px;line-height:1.15}#card p{margin:0;font-size:15px;color:#d6ece8}#card .m{color:var(--dim);margin-top:6px}
+#card button{pointer-events:auto;margin-top:10px}
+#card.good h2{color:var(--ok)}#card.bad h2{color:#ffb4a8}
+footer{padding:8px 16px 14px;display:grid;gap:8px 18px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:end;position:relative;z-index:2}
+label{display:block;font-size:14px;color:var(--dim)}
+input[type=range]{width:100%;height:36px;accent-color:var(--hot);margin:0;display:block}
+#ecg{width:100%;height:46px;display:block}
+.note{grid-column:1/-1;font-size:13px;color:var(--dim);margin:0}
+@media(max-width:640px){footer{grid-template-columns:minmax(0,1fr)}header{padding-top:8px}button{padding:0 10px;font-size:14px}#card{padding:10px 12px;top:8px}#card p{font-size:14px}#ecg{height:32px}.note{display:none}}
+</style></head><body>
+<header><h1>Slice a beating heart</h1>
+<div class="row" id="modes"><button data-m="0" aria-pressed="true">Explore</button><button data-m="1" aria-pressed="false">1. Find it</button><button data-m="2" aria-pressed="false">2. Follow the blood</button><button data-m="3" aria-pressed="false">3. What’s wrong?</button></div></header>
+<main><canvas id="gl" aria-label="3D heart. Drag to turn, tap a part."></canvas>
+<div id="card" aria-live="polite"><h2></h2><p></p><p class="m"></p></div></main>
+<footer>
+<div><div class="row" id="cuts"></div><label for="cut">Slice depth</label><input type="range" id="cut" min="-1.25" max="0.9" step="0.005" value="0.1"></div>
+<div><canvas id="ecg"></canvas><div class="row" style="align-items:center;flex-wrap:nowrap"><div style="flex:1"><label for="bpm">Heart rate: <span id="b">62</span>, <span id="ph"></span></label><input type="range" id="bpm" min="25" max="150" value="62"></div><button id="snd" aria-pressed="false">Sound</button></div></div>
+<p class="note">A simplified teaching model with shapes drawn from code, not a scan of a real heart. Not for medical use.</p>
+</footer>
+<script id="fs" type="x-shader">#version 300 es
+precision highp float;
+uniform vec2 R,off;uniform vec3 ro,cu,cv,cw,sn;uniform float foc,sd,V,A,av,sl,sel,T,sick,pick;uniform vec2 shift;
+out vec4 o;
+float sm(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+float cap(vec3 p,vec3 a,vec3 b){vec3 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
+float ell(vec3 p,vec3 r){float k=length(p/r);return k*(k-1.)/max(length(p/(r*r)),.001);}
+const vec3 ax=vec3(.4493,-.8487,.2796),bx=vec3(.8837,.4681,0.),cx=vec3(-.1309,.2471,.9601);
+vec3 loc(vec3 p){return vec3(dot(p,bx),dot(p,ax),dot(p,cx));}
+float dLo,dRo,dLA,dRA,dAo,dPA,dSV,dIV,dPV,cL,cR;
+float lf(vec3 p,vec3 c,vec3 n,float r,float op,float th){vec3 q=p-c;float h=dot(q,n),a=length(q-h*n);vec2 A2=vec2(r,0.),B=vec2(r*op,r*.35+r*.45*op),e=vec2(a,h)-A2,d=B-A2;return length(e-d*clamp(dot(e,d)/dot(d,d),0.,1.))-th;}
+float vM,vT,vA,vP,pap;
+const vec3 mC=vec3(.12,.13,-.24),mN=vec3(.099,-.704,.704),tC=vec3(-.37,.0,.08),tN=vec3(.539,-.647,.539),aC=vec3(.03,.27,.03),aN=vec3(-.33,.93,.16),pC=vec3(.1,.42,.31),pN=vec3(.33,.87,-.37);
+float map(vec3 p){
+ float thick=sick==4.?.13:0.;
+ vec3 l=loc(p-vec3(.28,-.28,0.));
+ float lv=ell(l,vec3(.29-.08*V-thick*.7,.6-.07*V,.29-.08*V-thick*.7));
+ dLo=ell(l,vec3(.46-.03*V+thick*.5,.75-.04*V,.46-.03*V+thick*.5));
+ vec3 r=loc(p-vec3(-.1-.0*V,-.2,.22));
+ dRo=ell(r,vec3(.42-.03*V,.68-.04*V,.4-.03*V));
+ float rv=max(ell(r,vec3(.35-.05*V,.6-.06*V,.33-.05*V)),-(dLo-.0));
+ vec3 q=p-vec3(-.55,.22,-.06);dRA=ell(q,vec3(.31,.38,.32)*(1.-.06*A+.03*V));float ra=dRA+.05;
+ q=p-vec3(.1,.38,-.52);dLA=ell(q,vec3(.42,.28,.28)*(1.-.07*A+.04*V));float la=dLA+.05;
+ float mi=cap(p,vec3(.1,.32,-.42),vec3(.16,-.02,-.08))-.165;
+ float ot=cap(p,vec3(.17,-.05,.0),vec3(.0,.35,.04))-.115;
+ float pu=.012*sl;
+ float ao=min(min(cap(p,vec3(.02,.3,.04),vec3(-.1,.62,.08)),cap(p,vec3(-.1,.62,.08),vec3(-.1,.95,.05))),min(cap(p,vec3(-.1,.95,.05),vec3(.04,1.15,-.16)),min(cap(p,vec3(.04,1.15,-.16),vec3(.24,1.08,-.46)),min(cap(p,vec3(.24,1.08,-.46),vec3(.3,.8,-.92)),cap(p,vec3(.3,.8,-.92),vec3(.28,-1.4,-.95))))));
+ dAo=ao-.155-pu;float aoi=ao-.118-pu;
+ float tr=cap(p,vec3(-.37+.09,-.12,.18),vec3(-.5,.14,-.02))-.165;
+ float rot=cap(p,vec3(-.02,.0,.38),vec3(.1,.42,.31))-.12;
+ float pa=min(cap(p,vec3(.1,.42,.31),vec3(.28,.8,.05)),min(cap(p,vec3(.28,.8,.05),vec3(1.2,.95,-.5))+.025,min(cap(p,vec3(.28,.8,.05),vec3(.05,.8,-.24)),cap(p,vec3(.05,.8,-.24),vec3(-1.2,.84,-.42)))+.025));
+ dPA=pa-.145-pu;float pai=pa-.112-pu;
+ float sv=cap(p,vec3(-.5,1.5,-.12),vec3(-.54,.4,-.08));dSV=max(sv-.13,p.y-1.12);
+ float iv=cap(p,vec3(-.5,.05,-.15),vec3(-.42,-1.3,-.42));dIV=iv-.13;
+ float pv=min(min(cap(p,vec3(.35,.42,-.56),vec3(1.2,.62,-.68)),cap(p,vec3(.35,.34,-.56),vec3(1.2,.2,-.7))),min(cap(p,vec3(-.15,.42,-.6),vec3(-1.2,.6,-.7)),cap(p,vec3(-.15,.34,-.6),vec3(-1.2,.2,-.72))));dPV=pv-.085;
+ cL=sm(sm(lv,mi,.05),sm(la,pv-.055,.06),.05);cL=min(cL,min(ot,aoi));
+ cR=sm(sm(rv,tr,.05),sm(ra,min(sv,iv)-.098,.05),.05);cR=min(cR,min(rot,pai));
+ if(sick==1.)cR=min(cR,cap(p,vec3(.3,-.12,0.),vec3(-.14,-.08,.2))-.06);
+ float ou=sm(dLo,dRo,.08);ou=sm(ou,min(min(mi,tr),min(ot,rot))-.045,.05);ou=sm(ou,dRA,.07);ou=sm(ou,dLA,.07);
+ ou=sm(ou,min(dAo,dPA),.05);ou=sm(ou,min(dSV,dIV),.06);ou=sm(ou,dPV,.05);
+ ou=max(ou,max(abs(p.x)-.95,-p.y-.98));
+ float s=max(ou,-min(cL,cR));
+ float mo=av*.8;if(sick==2.)mo=max(mo,.38);
+ float so=sl*.85,th=.011;if(sick==3.){so*=.3;th=.03;}
+ vM=max(lf(p,mC,mN,.17,mo,.012),cL-.01);vT=lf(p,tC,tN,.17,av*.8,.012);vA=lf(p,aC,aN,.12,so,th);vP=lf(p,pC,pN,.115,sl*.85,.011);
+ vec3 t1=mC+mN*(.1+.03*V)+vec3(.07,0.,.03),t2=mC+mN*(.1+.03*V)-vec3(.05,0.,-.03);
+ vec3 b1=vec3(.52,-.42,.02),b2=vec3(.28,-.58,-.12),m1=mix(b1,t1,.42),m2=mix(b2,t2,.42);
+ pap=min(min(cap(p,b1,m1),cap(p,b2,m2))-.045,min(cap(p,m1,t1),cap(p,m2,t2))-.008);
+ s=min(s,min(min(vM,vT),min(vA,vP)));s=min(s,pap);
+ return s;}
+float scene(vec3 p){return max(map(p),dot(p,sn)-sd);}
+float part(vec3 p){map(p);float e=.018;
+ if(vM<e)return 10.;if(vA<e)return 12.;if(vT<e)return 11.;if(vP<e)return 13.;
+ if(dLo<.012&&dRo<.03&&dot(p-vec3(.1,-.25,.12),vec3(.8,0.,-.6))<.12&&dLo>-.3)return 14.;
+ if(dLo<.012)return 1.;
+ float m=dRo,i=2.;if(dRA<m){m=dRA;i=3.;}if(dLA<m){m=dLA;i=4.;}if(dAo<m){m=dAo;i=5.;}if(dPA<m){m=dPA;i=6.;}if(dSV<m){m=dSV;i=7.;}if(dIV<m){m=dIV;i=8.;}if(dPV<m){m=dPV;i=9.;}return i;}
+float hs(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void main(){
+ vec2 fc=gl_FragCoord.xy+off;vec2 u=(fc*2.-R)/min(R.y,R.x*1.05);u+=shift;
+ vec3 rd=normalize(cu*u.x+cv*u.y+cw*foc);
+ float g=length(u*vec2(.85,1.));vec3 bg=mix(vec3(.018,.13,.135),vec3(.0022,.021,.024),smoothstep(0.,1.5,g));
+ bg+=vec3(.12,.01,.008)*exp(-g*g*2.2)*(.3+.7*V);
+ vec3 oc=ro-vec3(0,.1,-.2);float b=dot(oc,rd),c=dot(oc,oc)-2.1,h=b*b-c;
+ float t=0.,hit=0.,t0=0.;
+ if(h>0.){h=sqrt(h);t=max(-b-h,0.);float te=-b+h;
+  float dn=dot(rd,sn),k=dot(ro,sn)-sd;if(k>0.&&dn<0.)t=max(t,-k/dn);t0=t;
+  for(int i=0;i<90;i++){vec3 p=ro+rd*t;float d=scene(p);if(d<.0012*t){hit=1.;break;}t+=d*.82;if(t>te)break;}}
+ if(pick>.5){o=hit>0.?vec4(part(ro+rd*t)/255.,0,0,1):vec4(0);gl_FragDepth=0.;return;}
+ vec3 col=bg;float dep=.999;
+ if(hit>0.){vec3 p=ro+rd*t;dep=dot(p-ro,cw)/10.;
+  float cut=dot(p,sn)-sd;vec2 e=vec2(.004,-.004);
+  float id=part(p);float lo=dLo,ro_=dRo,ra=dRA,la=dLA,cl=cL,cr=cR,pp=pap;float cc=min(cl,cr);
+  bool face=cut>-.004;
+  vec3 n=face?sn:normalize(e.xyy*scene(p+e.xyy)+e.yyx*scene(p+e.yyx)+e.yxy*scene(p+e.yxy)+e.xxx*scene(p+e.xxx));
+  float f=ns(p*9.),f2=ns(p*vec3(38.,14.,38.)),f3=ns(p*60.);
+  vec3 mus=mix(vec3(.55,.085,.07),vec3(.8,.2,.15),f2*.7+f*.3),base=mus*mus*1.25;
+  if(id==3.||id==4.)base=mix(vec3(.42,.055,.06),vec3(.66,.16,.14),f);
+  if(id==5.)base=mix(vec3(.68,.05,.035),vec3(.85,.16,.1),f);
+  if(id==6.)base=mix(vec3(.05,.12,.46),vec3(.15,.27,.64),f);
+  if(id==7.||id==8.)base=mix(vec3(.035,.08,.34),vec3(.1,.18,.5),f);
+  if(id==9.)base=mix(vec3(.6,.07,.06),vec3(.78,.19,.14),f);
+  if(id>=10.&&id<=13.)base=vec3(.97,.88,.74);
+  if(sick==3.&&id==12.)base=mix(vec3(.95,.9,.75),vec3(.75,.68,.5),step(.5,f3));
+  if(pp<.01)base=mix(vec3(.9,.45,.38),vec3(.95,.85,.75),step(.95,pp*0.+(cc<-.06&&f2>.4?1.:0.))*.3);
+  float edge=0.;
+  if(face){base=mix(base,base*1.25+.05,.5);if(id<=2.||id==14.)base*=.82+.32*sin(f*7.+f2*4.)*.5+.16;
+   edge=smoothstep(.02,.0,abs(cc));base=mix(base,vec3(1.,.72,.62),edge*.55);}
+  else if(cc>.03&&id<10.){float gr=abs(lo-ro_);float fat=0.;if(id<=2.||id==14.)fat=smoothstep(.05,.0,gr-.05*f)*smoothstep(-.1,.1,p.z+.5);
+   fat=max(fat,smoothstep(.09,.0,min(abs(ra-ro_),abs(la-lo))-.04*f)*step(id,4.));
+   base=mix(base,vec3(.86,.58,.24)*(.8+.3*f3),fat*.75);
+   float art=smoothstep(.013,.005,abs(gr-.012-.02*ns(p*5.)));if(id<=2.||id==14.)base=mix(base,vec3(.75,.05,.04),art);}
+  else if(id<10.&&cc<.03){base=mix(base,cl<cr?vec3(.7,.12,.1):vec3(.42,.16,.32),.55);base*=.75+.5*f2;}
+  vec3 L=normalize(cu*-.55+cv*.75-cw*.75);float df=max(dot(n,L),0.),am=.5+.5*dot(n,cv);
+  float ao=1.;for(int i=1;i<=3;i++){float d=.05*float(i);ao-=(d-scene(p+n*d))*(1.6/float(i));}ao=clamp(ao,.18,1.);
+  if(face)ao=1.;
+  vec3 hv=normalize(L-rd);float sp=pow(max(dot(n,hv),0.),60.)*(.7+.5*f3),fr=pow(1.-max(dot(n,-rd),0.),3.);
+  col=base*(df*1.05+am*.38*ao+.12)*mix(.55,1.,ao);col+=sp*.55*ao;col+=fr*vec3(.25,.75,.7)*.4*ao;
+  if(abs(sel-id)<.5||(sel==1.&&id==14.&&false))col+=vec3(1.,.72,.35)*(.16+.14*sin(T*5.))+fr*.4;
+  if(face)col+=vec3(1.,.35,.2)*edge*.12;
+  // glowing blood in the opened chambers
+  if(!face){float st=(t-t0)/9.;vec3 gl=vec3(0);if(t-t0<2.2&&t0>0.){float j=hs(vec3(fc,1.));for(int i=0;i<9;i++){vec3 q=ro+rd*(t0+st*(float(i)+j));map(q);float w=smoothstep(.0,-.12,min(cL,cR));gl+=w*st*(cL<cR?vec3(1.,.1,.05):vec3(.13,.24,1.))*(.6+.8*ns(q*7.+vec3(0,T*.9,0)));}}col=col*exp(-length(gl)*.7)+gl*(1.1+.6*V);}
+ }
+ col=col*1.15/(1.+col*.3);col=pow(col,vec3(.4545));col*=1.-.18*smoothstep(.8,2.,g);
+ o=vec4(col,1);gl_FragDepth=dep;}
+</script>
+<script>{
+const $=s=>document.querySelector(s),gc=$('#gl'),gl=gc.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:true});
+const card=$('#card'),say=(h,p,m='',c='')=>{card.className=c;card.children[0].textContent=h;card.children[1].textContent=p;card.children[2].textContent=m;card.querySelector('button')?.remove()};
+const P={1:['Left ventricle','The strongest chamber. It pushes blood with oxygen out to the whole body.','Its wall is about three times as thick as the right side’s.'],
+2:['Right ventricle','Pumps blood that needs oxygen a short way, to the lungs.','It works at low pressure, so its wall is thin.'],
+3:['Right atrium','Collects used blood coming back from the body.','The heart’s natural pacemaker sits in its wall.'],
+4:['Left atrium','Collects fresh blood from the lungs. It sits at the back.','Its squeeze tops up the ventricle just before each beat.'],
+5:['Aorta','The body’s largest artery. It carries fresh blood to everything.','It stretches with each beat, which keeps blood moving between beats.'],
+6:['Pulmonary artery','Carries used blood from the heart to the lungs.','One of the few arteries that carries blood low in oxygen.'],
+7:['Superior vena cava','Brings used blood down from the head and arms.'],
+8:['Inferior vena cava','Brings used blood up from the legs and belly.'],
+9:['Pulmonary veins','Bring fresh blood from the lungs. There are usually four.'],
+10:['Mitral valve','A one-way door from the left atrium to the left ventricle.','It has two flaps. The other three valves have three.'],
+11:['Tricuspid valve','A one-way door from the right atrium to the right ventricle.'],
+12:['Aortic valve','Opens to let blood into the aorta, then snaps shut.','Its closing is part of the “dub” sound.'],
+13:['Pulmonary valve','Opens to let blood leave for the lungs.'],
+14:['Septum','The wall between the two ventricles. It keeps fresh and used blood apart.']};
+if(!gl)say('This needs WebGL 2','Your browser can’t draw the 3D heart. Try a current Chrome, Edge, or Safari.');
+else{
+const VS='#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}';
+const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s.trim());gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p};
+const main=prog(VS,$('#fs').textContent);
+const pt=prog(`#version 300 es
+in vec4 a;in float c;uniform vec3 ro,cu,cv,cw,sn;uniform float foc,sd,px;uniform vec2 shift;uniform vec2 R;out float k;out float al;
+void main(){vec3 q=a.xyz-ro;float z=dot(q,cw);vec2 u=vec2(dot(q,cu),dot(q,cv))*foc/z;u-=shift;u*=min(R.y,R.x*1.05)/R;k=c;
+al=a.w*(dot(a.xyz,sn)-sd<-.0?1.:0.);gl_Position=vec4(u*z,(2.*z/10.-1.)*z,z);gl_PointSize=px*4./z;}`,`#version 300 es
+precision highp float;in float k;in float al;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.||al<.01)discard;float g=exp(-d*d*4.);vec3 c=k<.5?vec3(.35,.55,1.):vec3(1.,.36,.2);o=vec4((c*g+vec3(1.)*pow(g,6.)*.35)*al*.6,1);}`);
+const U={};for(const p of[main,pt]){const m=U[p===main?'m':'p']={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const x=gl.getActiveUniform(p,i).name;m[x]=gl.getUniformLocation(p,x)}}
+const quad=gl.createVertexArray();gl.bindVertexArray(quad);const qb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const la=gl.getAttribLocation(main,'a');gl.enableVertexAttribArray(la);gl.vertexAttribPointer(la,2,gl.FLOAT,false,0,0);
+// blood paths: x,y,z,spread
+const paths=[{c:0,av:.42,sl:.68,p:[[-.5,1.08,-.12,.07],[-.52,.7,-.1,.07],[-.55,.35,-.06,.16],[-.5,.14,-.02,.12],[-.28,-.12,.18,.12],[-.22,-.42,.36,.13],[-.05,-.12,.42,.09],[.1,.42,.31,.07],[.28,.8,.05,.07],[.6,.86,-.13,.06],[.93,.91,-.34,.05]]},
+{c:0,av:.42,sl:.68,p:[[-.44,-.93,-.35,.07],[-.47,-.5,-.26,.07],[-.52,.1,-.12,.13],[-.45,.1,.0,.1],[-.26,-.14,.2,.12],[-.18,-.5,.4,.11],[-.03,-.05,.42,.08],[.12,.45,.3,.07],[.26,.78,.05,.07],[.02,.8,-.24,.06],[-.9,.83,-.38,.05]]},
+{c:1,av:.36,sl:.6,p:[[.93,.55,-.63,.03],[.5,.45,-.57,.04],[.15,.38,-.5,.16],[.12,.2,-.3,.1],[.2,-.15,-.03,.12],[.38,-.5,.09,.11],[.16,-.05,.03,.08],[.02,.3,.04,.06],[-.1,.7,.08,.07],[.04,1.13,-.16,.07],[.24,1.06,-.46,.06],[.29,.1,-.93,.06]]},
+{c:1,av:.36,sl:.6,p:[[-.93,.54,-.68,.03],[-.4,.43,-.61,.04],[.05,.38,-.5,.16],[.12,.2,-.3,.1],[.24,-.2,-.02,.12],[.36,-.42,.05,.12],[.14,-.02,.03,.08],[.01,.32,.04,.06],[-.1,.75,.08,.07],[.04,1.13,-.16,.07],[.24,1.06,-.46,.06],[.29,.1,-.93,.06]]}];
+const cr=(p,u)=>{const n=p.length-1,x=Math.min(u,.9999)*n,i=x|0,f=x-i,g=j=>p[Math.max(0,Math.min(n,j))],a=g(i-1),b=g(i),c=g(i+1),d=g(i+2);return[0,1,2,3].map(k=>.5*(2*b[k]+(c[k]-a[k])*f+(2*a[k]-5*b[k]+4*c[k]-d[k])*f*f+(3*b[k]-a[k]-3*c[k]+d[k])*f*f*f))};
+const N=900,pr=[...Array(N)].map((_,i)=>{const a=Math.random()*6.283,b=Math.acos(2*Math.random()-1),r=Math.cbrt(Math.random());return{k:i%4,u:Math.random(),o:[Math.sin(b)*Math.cos(a)*r,Math.sin(b)*Math.sin(a)*r,Math.cos(b)*r],s:.7+Math.random()*.6,v:i>840}});
+const buf=new Float32Array(N*5),pv=gl.createVertexArray(),pb=gl.createBuffer();gl.bindVertexArray(pv);gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.bufferData(gl.ARRAY_BUFFER,buf.byteLength,gl.DYNAMIC_DRAW);for(const[n,s,o]of[['a',4,0],['c',1,16]]){const l=gl.getAttribLocation(pt,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,20,o)}
+const cuts=[['Four chambers',[0,.6,.8],-.1,0,.56],['Front',[0,0,1],.1,0,.08],['Side',[1,0,0],.2,1.15,.12],['Top',[0,1,0],-.12,.0,1.2]];
+let S={yaw:-.25,pitch:.5,dist:3.75,cut:0,sd:1.25,goal:-.1,yg:0,pg:.5,bpm:62,mode:0,sel:0,sick:0},t=0,beat={},last=0,scale=.8,ema=20,drag=null,auto=true,redraw=true;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('#cuts').innerHTML=cuts.map((c,i)=>`<button data-c="${i}" aria-pressed="${!i}">${c[0]}</button>`).join('');
+const setCut=i=>{S.cut=i;const c=cuts[i];S.goal=c[2];S.sd=1.25;S.yg=c[3];S.pg=c[4];auto=true;$('#cut').value=-c[2];document.querySelectorAll('#cuts button').forEach((b,j)=>b.setAttribute('aria-pressed',j==i))};
+$('#cuts').onclick=e=>{const b=e.target.closest('button');if(b)setCut(+b.dataset.c)};
+$('#cut').oninput=e=>{S.goal=-e.target.value};$('#bpm').oninput=e=>{S.bpm=+e.target.value;$('#b').textContent=S.bpm};
+const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+const cyc=()=>{const T=60/S.bpm,k=Math.min(1.2,Math.sqrt(T/.9)),x=t/k;return{T,x,A:ss(.02,.07,x)*(1-ss(.1,.17,x)),V:ss(.16,.34,x)*(1-ss(.44,.6,x)),av:1-ss(.14,.18,x)*(1-ss(.5,.55,x)),sl:ss(.2,.25,x)*(1-ss(.43,.48,x))}};
+const phase=x=>x<.02?'filling':x<.15?'atria squeeze':x<.2?'valves shut: “lub”':x<.45?'blood pushed out':x<.52?'valves shut: “dub”':'filling';
+const ecgAt=x=>{const g=(c,w,h)=>h*Math.exp(-(((x-c)/w)**2));return g(.05,.022,.14)+g(.132,.008,-.12)+g(.15,.009,1)+g(.17,.009,-.25)+g(.38,.045,.28)};
+const cam=()=>{const cy=Math.cos(S.yaw),sy=Math.sin(S.yaw),cp=Math.cos(S.pitch),sp=Math.sin(S.pitch),f=[-sy*cp,-sp,-cy*cp],r=[cy,0,-sy],u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]].map(v=>v),c=[0,.08,-.12];return{ro:c.map((v,i)=>v-f[i]*S.dist),cu:r,cv:u,cw:f}};
+const setU=(m,c,b,w,h,off,pk)=>{gl.uniform2f(m.R,w,h);for(const k of['ro','cu','cv','cw'])gl.uniform3fv(m[k],c[k]);gl.uniform3fv(m.sn,cuts[S.cut][1]);gl.uniform1f(m.sd,S.sd);gl.uniform1f(m.foc,2.7);gl.uniform2f(m.shift,w>h*1.1?-.22:0,w>h*1.1?0:.12);if(m.off!==undefined)gl.uniform2f(m.off,...off);if(m.V){gl.uniform1f(m.V,b.V);gl.uniform1f(m.A,b.A);gl.uniform1f(m.av,b.av);gl.uniform1f(m.sl,b.sl);gl.uniform1f(m.sel,S.sel);gl.uniform1f(m.T,performance.now()/1000%600);gl.uniform1f(m.sick,S.sick);gl.uniform1f(m.pick,pk)}};
+const size=()=>{const r=gc.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2)*scale;const w=Math.max(2,r.width*d|0),h=Math.max(2,r.height*d|0);if(gc.width!=w||gc.height!=h){gc.width=w;gc.height=h}};
+const fb=gl.createFramebuffer(),tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+const pickAt=(cx,cy)=>{const r=gc.getBoundingClientRect(),x=(cx-r.left)/r.width*gc.width,y=(1-(cy-r.top)/r.height)*gc.height,o=new Uint8Array(4);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tx,0);gl.viewport(0,0,1,1);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(main);gl.bindVertexArray(quad);setU(U.m,cam(),cyc(),gc.width,gc.height,[x-.5,y-.5],1);gl.drawArrays(gl.TRIANGLES,0,3);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,o);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return o[0]};
+const flow=(dt,b)=>{for(let i=0;i<N;i++){const q=pr[i],w=paths[q.k],L=w.p.length-1;let v,u=q.u;const j=i*5;
+ if(q.v&&S.sick==1){q.u=(q.u+dt*(b.V>.3?1.6:0))%1;const f=q.u,h=.05;buf[j]=.3-.55*f+q.o[0]*h;buf[j+1]=-.12+.02*f+q.o[1]*h;buf[j+2]=.0+.3*f+q.o[2]*h;buf[j+3]=b.V>.2?1.4:0;buf[j+4]=1;continue}
+ if(u<w.av)v=.1+.22*b.av;else if(u<w.sl)v=.05+.2*b.av+.75*b.sl;else v=.08+.55*b.sl;
+ if(S.sick==2&&w.c&&u>w.av-.17&&u<w.av+.12&&b.V>.2)v=-1.1;
+ if(S.sick==3&&w.c&&u>=w.sl-.03)v*=u<w.sl+.08?1.7:.5;
+ let nu=u+v*q.s*dt;if(v>0&&u<w.av&&nu>=w.av&&b.av<.4)nu=w.av-.004;if(u<w.sl&&nu>=w.sl&&b.sl<.3)nu=w.sl-.02*Math.random();if(nu<0)nu=0;if(nu>=1)nu=0;q.u=nu;
+ const p=cr(w.p,nu),k=p[3]*(nu>w.av&&nu<w.sl?1-.35*b.V:1);buf[j]=p[0]+q.o[0]*k;buf[j+1]=p[1]+q.o[1]*k;buf[j+2]=p[2]+q.o[2]*k;buf[j+3]=Math.min(1,nu*25,(1-nu)*25);buf[j+4]=w.c}};
+// sound
+let ac=null,noise;const thump=(at,f,g,d)=>{const o=ac.createOscillator(),a=ac.createGain();o.frequency.setValueAtTime(f*1.6,at);o.frequency.exponentialRampToValueAtTime(f,at+.05);a.gain.setValueAtTime(0,at);a.gain.linearRampToValueAtTime(g,at+.012);a.gain.exponentialRampToValueAtTime(.001,at+d);o.connect(a).connect(ac.destination);o.start(at);o.stop(at+d)};
+const murmur=(at,d,mid)=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),a=ac.createGain();s.buffer=noise;f.type='bandpass';f.frequency.value=S.sick==3?260:380;f.Q.value=1.2;a.gain.setValueAtTime(.0001,at);if(mid){a.gain.linearRampToValueAtTime(.5,at+d*.5);a.gain.linearRampToValueAtTime(.0001,at+d)}else{a.gain.linearRampToValueAtTime(.32,at+.03);a.gain.setValueAtTime(.32,at+d*.85);a.gain.linearRampToValueAtTime(.0001,at+d)}s.connect(f).connect(a).connect(ac.destination);s.start(at);s.stop(at+d)};
+$('#snd').onclick=e=>{if(ac){ac.close();ac=null}else{ac=new AudioContext();noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}e.target.setAttribute('aria-pressed',!!ac)};
+const ec=$('#ecg'),ex=ec.getContext('2d'),trace=[];
+const drawEcg=b=>{const w=ec.clientWidth,h=ec.clientHeight,d=devicePixelRatio||1;if(ec.width!=(w*d|0)){ec.width=w*d;ec.height=h*d}trace.push(ecgAt(b.x));while(trace.length>w/1.6)trace.shift();ex.setTransform(d,0,0,d,0,0);ex.clearRect(0,0,w,h);ex.strokeStyle='#8fe3b0';ex.lineWidth=2;ex.lineJoin='round';ex.beginPath();trace.forEach((v,i)=>ex.lineTo(i*1.6,h*.76-v*h*.66));ex.stroke();ex.fillStyle='#fff';ex.beginPath();ex.arc((trace.length-1)*1.6,h*.76-trace.at(-1)*h*.66,3,0,7);ex.fill()};
+const render=()=>{size();const b=cyc(),c=cam(),w=gc.width,h=gc.height;gl.viewport(0,0,w,h);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(main);gl.bindVertexArray(quad);setU(U.m,c,b,w,h,[0,0],0);gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.useProgram(pt);gl.bindVertexArray(pv);gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.bufferSubData(gl.ARRAY_BUFFER,0,buf);setU(U.p,c,b,w,h);gl.uniform1f(U.p.px,Math.min(w,h)*.022);gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArrays(gl.POINTS,0,N);gl.depthMask(true)};
+const step=dt=>{const T=60/S.bpm,old=t;t+=dt;const k=Math.min(1.2,Math.sqrt(T/.9));if(t>=T)t%=T;if(ac){const n=ac.currentTime,cr=a=>(old<a*k&&t>=a*k);if(cr(.16)){thump(n,48,.9,.16);if(S.sick&&S.sick<4)murmur(n+.05*k,.27*k,S.sick==3)}if(cr(.47))thump(n,68,.6,.1)}
+ S.sd+=(S.goal-S.sd)*Math.min(1,dt*(auto?2.6:14));if(auto){S.yaw+=(S.yg-S.yaw)*Math.min(1,dt*3);S.pitch+=(S.pg-S.pitch)*Math.min(1,dt*3)}if(Math.abs(S.goal-S.sd)<.01&&Math.abs(S.yg-S.yaw)<.01&&Math.abs(S.pg-S.pitch)<.01)auto=false;flow(dt,cyc())};
+const loop=n=>{const raw=n-last;last=n;const dt=Math.min(.05,raw/1000);step(dt);render();const b=cyc();drawEcg(b);$('#ph').textContent=phase(b.x);if(raw<500){ema=ema*.93+raw*.07;if(ema>30&&scale>.3){scale*=.9;ema=22}else if(ema<17.5&&scale<1){scale=Math.min(1,scale*1.04);ema=20}}requestAnimationFrame(loop)};
+// game
+let G={};/* the game */const shuf=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+const next=(txt,fn)=>{const b=document.createElement('button');b.textContent=txt;b.onclick=fn;card.append(b)};
+const trip=[[7,8],[3],[11],[2,14],[13],[6],[9],[4],[10],[1,14],[12],[5]],tripN=['a vein from the body','the right atrium','the tricuspid valve','the right ventricle','the pulmonary valve','the pulmonary artery','the pulmonary veins','the left atrium','the mitral valve','the left ventricle','the aortic valve','the aorta'];
+const cases=[{s:1,a:[14],n:'A hole in the septum',e:'Fresh blood squirts through the wall into the right side with every squeeze, so the lungs get too much.',h:'Listen for a whoosh, then watch where the red dots go.'},{s:2,a:[10],n:'A leaky mitral valve',e:'The valve never closes fully, so blood slips backward into the left atrium.',h:'Watch the red dots while the ventricle squeezes. Do any go the wrong way?'},{s:3,a:[12],n:'A narrow aortic valve',e:'The stiff valve barely opens, so the left ventricle has to push much harder.',h:'Slow the heart down and watch each door open.'},{s:4,a:[1,14],n:'Thick heart muscle',e:'The wall is so thick that there is little room left for blood.',h:'Compare the walls with the space inside them.'}];
+const ask=()=>{S.sel=0;if(S.mode==1){if(G.i>=G.q.length)return end();say('Find the '+P[G.q[G.i]][0].toLowerCase(),'Turn and slice the heart, then tap it.',`${G.i+1} of ${G.q.length}, ${G.ok} right`)}
+ if(S.mode==2){if(G.i>=trip.length)return end();say(G.i?'Where next?':'Follow the blood',G.i?`You are in ${tripN[G.i-1]}. Tap where the blood goes next.`:'Blood returns from the body. Tap the vein it comes in by.',`Step ${G.i+1} of 12, ${G.miss} missed`)}
+ if(S.mode==3){if(G.i>=G.q.length)return end();S.sick=G.q[G.i].s;setCut(0);say('One thing is wrong','Slice, slow it down, turn on the sound, and tap the problem.',`Case ${G.i+1} of 4, ${G.ok} right first time`)}};
+const end=()=>{S.sick=0;const m=S.mode;say('Level complete',m==1?`${G.ok} of ${G.q.length} found on the first try.`:m==2?`You followed one full trip with ${G.miss} missed.`:`${G.ok} of 4 solved on the first try.`,'','good');next(m<3?'Next level':'Play again',()=>go(m<3?m+1:3))};
+const go=m=>{S.mode=m;S.sick=0;S.sel=0;document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));if(!m){say('Tap any part','Drag to turn it. Move the slider to cut deeper.','Blue dots are blood low in oxygen. Red dots are fresh.');return}G={i:0,ok:0,miss:0,tries:0,q:m==1?shuf([1,2,3,4,5,6,7,10,11,14]).slice(0,8):shuf(cases)};setCut(0);ask()};
+$('#modes').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.m)};
+const tap=id=>{if(!id)return;const n=P[id];if(!S.mode){S.sel=id;say(n[0],n[1],n[2]||'');return}if(G.wait)return;const c=S.mode==3?G.q[G.i]:null,want=S.mode==1?[G.q[G.i]]:S.mode==2?trip[G.i]:c.a,good=want.includes(id);
+ if(good){S.sel=id;if(!G.tries)G.ok++;G.wait=1;G.tries=0;if(S.mode==3){say(c.n,c.e,'','good');next('Next',()=>{G.wait=0;G.i++;ask()})}else{say('Yes: '+n[0].toLowerCase(),n[1],'','good');setTimeout(()=>{if(!G.wait)return;G.wait=0;G.i++;ask()},1500)}}
+ else{G.tries++;G.miss++;if(S.mode==3)say('Not the '+n[0].toLowerCase(),c.h,'Keep looking','bad');else if(G.tries>1){S.sel=want[0];say('It’s '+(S.mode==2?tripN[G.i]:'the '+P[want[0]][0].toLowerCase()),'It’s glowing now. Tap it to go on. You may need to turn or slice.','','bad')}else say('That’s the '+n[0].toLowerCase(),S.mode==1?'Look for the '+P[want[0]][0].toLowerCase()+'.':'Blood doesn’t go there next. Try again.','One more try','bad')}};
+const pts=new Map();let pinch=0;
+gc.onpointerdown=e=>{pts.set(e.pointerId,e);gc.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,m:0}};
+gc.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,e);if(pts.size==2){const[a,b]=[...pts.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pinch)S.dist=Math.max(2.6,Math.min(7,S.dist*pinch/d));pinch=d;drag.m=99;return}const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;if(drag.m>6){auto=false;S.yaw-=dx*.008;S.pitch=Math.max(-1.4,Math.min(1.4,S.pitch+dy*.008))}};
+gc.onpointerup=e=>{pts.delete(e.pointerId);pinch=0;if(drag&&drag.m<=6)tap(pickAt(e.clientX,e.clientY));if(!pts.size)drag=null};gc.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0};
+gc.addEventListener('wheel',e=>{e.preventDefault();S.dist=Math.max(2.6,Math.min(7,S.dist*Math.exp(e.deltaY*.001)))},{passive:false});
+go(0);if(calm){S.bpm=30;$('#bpm').value=30;$('#b').textContent=30;S.sd=S.goal;S.yaw=S.yg;S.pitch=S.pg}
+window.heart={S,step,render,pickAt,tap,cases:()=>G,set:(k,v)=>S[k]=v,time:v=>t=v};
+if(!location.hash.includes('still'))requestAnimationFrame(n=>{last=n;loop(n)});
+}}</script></body></html>

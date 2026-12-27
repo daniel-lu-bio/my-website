@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ten-minute café – Daniel Lu</title>
+<meta name="description" content="Learn five phrases, then use them right away in a pretend café." />
+<link rel="canonical" href="https://daniel-lu.com/fields/language.html" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Ten-minute café – Daniel Lu" />
+<meta property="og:description" content="Learn five phrases, then use them right away in a pretend café." />
+<meta property="og:url" content="https://daniel-lu.com/fields/language.html" />
+<meta name="twitter:card" content="summary" />
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles/style.css" />
+<link rel="stylesheet" href="fields.css" />
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Daniel Lu</a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../work.html">Work</a>
+      <a href="../projects.html">Projects</a>
+      <a href="../about.html">About</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="art" style="background:#ff8a5c"><svg viewBox="0 0 64 64" preserveAspectRatio="xMidYMid meet" style="background:#ff8a5c" aria-hidden="true"><path d="M8 12h30v20H22l-8 7v-7H8z" fill="#ffffff"/><path d="M14 19h18M14 25h12" fill="none" stroke="#25323a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 28H30v18h12l8 7v-7h6z" fill="#25323a"/><path d="M36 37a2 2 0 1 0 4 0a2 2 0 1 0-4 0zM43 37a2 2 0 1 0 4 0a2 2 0 1 0-4 0z" fill="#ffe08a"/></svg></div>
+<section class="wrap field"><p class="in">Languages</p><h1>Ten-minute café</h1><p class="lede">Could you order a coffee in a language you don’t know?</p>
+<p>Learn five phrases, then use them right away in a pretend café.</p>
+<p class="prompt" id="prompt">You run a café, and I only speak the language I pick. Teach me five phrases, then play the scene. Stay in character. At the end, tell me the one thing to fix.</p>
+<div class="actions"><button class="btn solid" id="copy">Copy prompt</button></div>
+<p class="small">Not built yet. Paste the prompt into Claude or another AI to start your own.</p></section>
+<div class="wrap walk"><a href="history.html">← History</a><a href="./">All fields</a><a href="philosophy.html">Philosophy →</a></div>
+</main>
+<footer class="wrap">
+  <a href="https://www.linkedin.com/in/daniel-lu-bio/">LinkedIn</a>
+  <a href="https://github.com/daniel-lu-bio">GitHub</a>
+  <a href="mailto:hello@daniel-lu.com">hello@daniel-lu.com</a>
+</footer>
+<script>
+document.getElementById("copy").onclick = async e => {
+  const p = document.getElementById("prompt");
+  try { await navigator.clipboard.writeText(p.textContent); e.target.textContent = "Copied"; }
+  catch { getSelection().selectAllChildren(p); e.target.textContent = "Selected, now copy it"; }
+};
+</script>
+</body>
+</html>

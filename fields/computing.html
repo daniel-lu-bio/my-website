@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Check your own website – Daniel Lu</title>
+<meta name="description" content="Look at your own website the way a stranger would, and fix the one thing that matters most." />
+<link rel="canonical" href="https://daniel-lu.com/fields/computing.html" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Check your own website – Daniel Lu" />
+<meta property="og:description" content="Look at your own website the way a stranger would, and fix the one thing that matters most." />
+<meta property="og:url" content="https://daniel-lu.com/fields/computing.html" />
+<meta name="twitter:card" content="summary" />
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles/style.css" />
+<link rel="stylesheet" href="fields.css" />
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Daniel Lu</a>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="../work.html">Work</a>
+      <a href="../projects.html">Projects</a>
+      <a href="../about.html">About</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="art" style="background:#ffd9a0"><svg viewBox="0 0 64 64" preserveAspectRatio="xMidYMid meet" style="background:#ffd9a0" aria-hidden="true"><path d="M32 4L56 12V32C56 46 44 56 32 61C20 56 8 46 8 32V12z" fill="#5b3aa0"/><path d="M32 10L50 16V32C50 43 41 50 32 54C23 50 14 43 14 32V16z" fill="#ff7a45"/><path d="M24 34a8 11 0 1 0 16 0a8 11 0 1 0 -16 0zM27 21a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z" fill="#12332d"/><path d="M24 28L17 24M23 35H16M25 41L18 46M40 28L47 24M41 35H48M39 41L46 46M29 17L26 13M35 17L38 13" fill="none" stroke="#12332d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 25V45" fill="none" stroke="#ff7a45" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<section class="wrap field"><p class="in">Computer science</p><h1>Check your own website</h1><p class="lede">How do you find what is broken before a visitor does?</p>
+<p>Look at your own website the way a stranger would, and fix the one thing that matters most.</p>
+<p class="prompt" id="prompt">Look at my website as a first-time visitor: [your link]. Find the five problems that matter most and show me how to see each one myself. Rank them, and don’t change anything yet.</p>
+<div class="actions"><button class="btn solid" id="copy">Copy prompt</button></div>
+<p class="small">Not built yet. Paste the prompt into Claude or another AI to start your own.</p></section>
+<div class="wrap walk"><a href="engineering.html">← Engineering</a><a href="./">All fields</a><a href="space.html">Space →</a></div>
+</main>
+<footer class="wrap">
+  <a href="https://www.linkedin.com/in/daniel-lu-bio/">LinkedIn</a>
+  <a href="https://github.com/daniel-lu-bio">GitHub</a>
+  <a href="mailto:hello@daniel-lu.com">hello@daniel-lu.com</a>
+</footer>
+<script>
+document.getElementById("copy").onclick = async e => {
+  const p = document.getElementById("prompt");
+  try { await navigator.clipboard.writeText(p.textContent); e.target.textContent = "Copied"; }
+  catch { getSelection().selectAllChildren(p); e.target.textContent = "Selected, now copy it"; }
+};
+</script>
+</body>
+</html>

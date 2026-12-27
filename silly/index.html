@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daniel Lu, but silly</title>
+<meta name="claude:search" content="A silly holiday copy of Daniel Lu's personal website, with Home, Work, and About pages full of small games: a snowman stacker, a snowman agreement puzzle, a candy match-three, a penguin slingshot, a melting snowman, alien snowball defense, an alien choir, and a brick pile. Baby Jesuses jump around every page. Evergreen, snow white, and raspberry cartoon look.">
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1fafb,#0b2822);--ink:light-dark(#12312b,#e9f7f2);--soft:light-dark(#40625a,#a9cdc2);--line:light-dark(#cfe5e4,#1f4a40);--ever:#12483d;--deep:#0c362d;--rasp:#e8375d;--butter:#ffd45c;--snow:#f7fdff;--link:light-dark(#b91d43,#ff9db1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Titan One","Arial Rounded MT Bold",system-ui,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(33px,5.4vw,52px)}h2{font-size:clamp(28px,4vw,38px)}h3{font-size:22px;line-height:1.2}
+p{margin:0 0 14px;max-width:62ch}a{color:var(--link)}
+button,.btn{font:800 16px/1.2 Nunito,system-ui,sans-serif;min-height:44px;padding:11px 20px;border-radius:99px;border:2px solid var(--ever);background:var(--ever);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;touch-action:manipulation}
+button:active,.btn:active{transform:translateY(2px) scale(.98)}
+:focus-visible{outline:3px solid var(--rasp);outline-offset:3px}
+.in{max-width:1080px;margin:auto;padding:0 22px}.band{padding:56px 0}.two{display:grid;gap:28px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.say{font-weight:800;min-height:1.6em;margin:12px 0 0}
+.game{border:5px solid var(--ever);border-radius:26px;overflow:hidden;background:var(--ever);position:relative}
+.game canvas{display:block;width:100%;touch-action:none}
+.w{display:inline-block}[hidden]{display:none!important}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center}.two.flip>:first-child{order:2}.band{padding:84px 0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--line)}
+header .in{display:flex;align-items:center;gap:clamp(12px,3vw,24px);height:58px}
+header a{color:var(--soft);text-decoration:none;font-weight:700;padding:10px 0}
+header .me{font-family:"Titan One",sans-serif;font-weight:400;color:var(--ink);margin-right:auto;white-space:nowrap}
+header a[aria-current]{color:var(--link)}
+#snd{padding:0;width:44px;justify-content:center;background:none;border-color:var(--line);color:var(--ink)}#snd svg{width:20px}
+</style>
+<header><div class="in"><a class="me" href="#home">Daniel Lu</a><a href="#home">Home</a><a href="#work">Work</a><a href="#about">About</a>
+<button id="snd" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="sndx" d="M17 9l5 6M22 9l-5 6"/></svg></button></div></header>
+
+<main>
+<!-- HOME -->
+<div id="v-home" class="view">
+<style>
+.hero{background:linear-gradient(#0c362d,#17614f 78%);color:#fff;position:relative;overflow:hidden}
+.hero .in{padding-top:34px;position:relative;z-index:2;pointer-events:none}.hero .in a,.hero .in button{pointer-events:auto}
+.pill{display:inline-block;background:#ffffff1f;border-radius:99px;padding:5px 14px;font-weight:700;font-size:15px;margin-bottom:14px}
+.hero p{font-size:18px;color:#d8efe7;margin:14px 0 18px;max-width:46ch}
+.hero .btn,.hero button{background:var(--rasp);border-color:var(--rasp)}.hero .alt{background:#0c362d;border-color:#8cc9b6}
+.hero canvas{display:block;width:100%;height:min(56vh,430px);cursor:pointer;touch-action:manipulation}
+.hero .say{position:absolute;z-index:3;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);bottom:12px;text-align:center;color:#12312b;background:#fffffff0;border-radius:20px;pointer-events:none;padding:4px 16px;font-size:16px;line-height:1.4}
+@media(min-width:860px){.hero{height:min(720px,calc(100vh - 58px));min-height:560px}.hero .in{padding-top:min(11vh,90px)}.hero h1,.hero p,.hero .row{max-width:470px}.hero canvas{position:absolute;inset:0;height:100%}}
+#board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:var(--ever);border-radius:26px;padding:18px 12px 14px}
+#board button{background:none;border:0;padding:0;border-radius:14px;flex-direction:column;color:#fff;font-size:13px;justify-content:flex-end}
+#board svg{width:100%;max-width:92px;transition:transform .35s cubic-bezier(.3,1.8,.5,1)}#board .y svg{transform:translateY(-8px) rotate(-3deg)}
+@media(max-width:600px){#board{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
+.pink{background:var(--rasp);color:#fff}.pink a{color:#fff}
+.waddle{display:flex;justify-content:center;gap:2%}.waddle button{background:none;border:0;padding:0;width:19%;max-width:120px}.waddle svg{width:100%;transition:transform .5s cubic-bezier(.3,1.7,.5,1)}
+.waddle .flop svg{transform:rotate(88deg) translate(8%,-6%)}
+</style>
+<section class="hero"><div class="in"><span class="pill">San Jose, California, under snow</span>
+<h1 data-ledge>I bring snowmen together to fix problems for good.</h1>
+<p>I run US sourcing at a life-science instrument company, and I build AI into how the work gets done. The baby Jesuses arrived on their own.</p>
+<div class="row"><a class="btn" href="#work">See my work</a><button class="alt" data-more>One more baby Jesus</button></div></div>
+<canvas id="stack" tabindex="0" role="button" aria-label="Snowman stacking game. Press space to drop a snowball."></canvas><p class="say" id="stackSay" aria-live="polite">Tap to drop the snowball. Three make a snowman.</p></section>
+
+<section class="band"><div class="in two"><div><h2 data-ledge>How I lead</h2><br>
+<p data-ab>When a part runs short or a supplier exits, I lay out the options and get everyone from Engineering to Finance behind one plan.</p>
+<p data-ab>These six are not behind one plan. Talk to one, and he changes his mind. So do the snowmen next to him.</p>
+<button id="again">Call a new meeting</button></div>
+<div><div id="board" data-ledge></div><p class="say" id="boardSay" aria-live="polite"></p></div></div></section>
+
+<section class="pink band"><div class="in two flip"><div><h2 data-ledge>Holding stock</h2><br>
+<p data-ab>But fixing one shortage doesn't stop the next one. So I led the effort to get 25 of our larger suppliers to hold stock for us, and many of our shortages haven't come back.</p>
+<p data-ab>The penguins are holding a fish each. Nobody asked them to. Please don't push them over.</p></div>
+<div><div class="waddle" id="waddle" data-ledge></div><p class="say" id="waddleSay" aria-live="polite"></p></div></div></section>
+
+<section class="band"><div class="in"><h2 data-ledge>Where I'm heading</h2><br>
+<p data-ab>I want to lead where the big decisions get made, so recurring problems get long-term fixes. I've seen how early decisions play out later in an emergency department, in customers' labs, and across a supply chain.</p>
+<p data-ab>I'm most interested in work where products, operations, and AI meet. The spaceship is most interested in the words on this page. It takes one at a time and brings it back.</p>
+<p><a href="https://www.linkedin.com/in/daniel-lu-bio/">Connect with me on LinkedIn</a>, where it's quieter.</p></div></section>
+</div>
+
+<!-- WORK -->
+<div id="v-work" class="view" hidden>
+<style>
+.top{background:var(--ever);color:#fff;padding:52px 0 46px}.top p{font-size:19px;color:#d8efe7;margin:12px 0 0}
+.when{font-weight:800;color:var(--link);margin:0 0 4px}.where{color:var(--soft);margin:4px 0 14px}
+.job{border-bottom:1px solid var(--line)}
+#candy{aspect-ratio:1;cursor:pointer}.sq{max-width:480px;margin:auto;width:100%}
+.bar{height:16px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;width:0;background:var(--rasp);transition:width .4s}
+#sling{height:clamp(300px,48vw,440px);cursor:grab}
+.melt{background:#bfe6ee;border-radius:26px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:end;color:#12312b}
+.note{background:#fffdf4;border-radius:12px;padding:14px 16px;align-self:center;font-size:15px;line-height:1.45}.note b{display:block}.note p{margin:0 0 8px}
+.melt label{grid-column:1/-1;font-weight:800}.melt input{width:100%;height:44px;accent-color:var(--rasp)}
+.caps{display:flex;gap:2%;justify-content:center;background:var(--ever);border-radius:26px;padding:74px 14px 14px;overflow:hidden}.caps button{background:none;border:0;padding:0;width:18%;position:relative}.caps svg{width:100%;overflow:visible}
+.caps .cap{transition:transform .5s cubic-bezier(.2,.9,.4,1)}.caps .up .cap{transform:translateY(-62px) rotate(200deg)}.cap{transform-box:fill-box;transform-origin:center}
+</style>
+<section class="top"><div class="in"><h1 data-ledge>Work</h1><p>Where I've worked, and what the penguins counted on me for.</p></div></section>
+<section class="band job"><div class="in two"><div><p class="when">Oct 2025 – now</p><h3 data-ledge>Sourcing Engineer, life-science instruments</h3><p class="where">San Jose, California</p>
+<p data-ab>I'm the person the team turns to when a part shortage can't be solved anywhere else. When a key supplier exited, I laid out the options for our executives, then negotiated the supply we needed to keep going.</p>
+<p data-ab>This one is a candy shortage. The customer wants 100 pieces, and there are 20 moves left in the building. Swap two neighbors to line up three. Line up four and the aliens take the whole row, which still counts.</p></div>
+<div class="sq"><div class="game" data-ledge><canvas id="candy" tabindex="0" aria-label="Candy matching game. Arrow keys move, Enter picks up, then an arrow key swaps."></canvas></div><div class="bar"><i id="candyBar"></i></div><p class="say" id="candySay" aria-live="polite"></p></div></div></section>
+<section class="band job"><div class="in"><p class="when">Feb 2024 – Oct 2025</p><h3 data-ledge>Field Service Engineer, bioprocess and chromatography systems</h3><p class="where">Northern California, the Pacific Northwest, and one ice shelf</p>
+<p data-ab>I was the one on site for more than 50 pharmaceutical, biotech, and academic labs. Often someone's experiment was waiting, so I learned to work fast and keep people informed.</p>
+<p data-ab>The penguins have been informed. They're angry anyway. The walruses are sitting on their fish.</p>
+<div class="game" data-ledge><canvas id="sling" tabindex="0" aria-label="Penguin slingshot game. Arrow keys aim, Space launches."></canvas></div><p class="say" id="slingSay" aria-live="polite">Pull a penguin back and let go.</p></div></section>
+<section class="band job"><div class="in two flip"><div><p class="when">2022 – 2023</p><h3 data-ledge>Medical Scribe, emergency department</h3><br>
+<p data-ab>I wrote the record while physicians saw patients. I learned to listen closely, and I saw how much of a clinician's day goes to paperwork.</p>
+<p data-ab>Tonight's patient walked in by himself. He'd like the room a little cooler.</p></div>
+<div class="melt" data-ledge><div id="patient"></div><div class="note"><p><b>Patient</b>Snowman, about 3 days old</p><p><b>Complaint</b><span id="cc"></span></p><p style="margin:0"><b>Plan</b><span id="plan"></span></p></div>
+<label for="temp">Room temperature: <span id="tv"></span><input id="temp" type="range" min="10" max="100" value="38"></label></div></div></section>
+<section class="band"><div class="in two"><div><p class="when">2017 – 2023</p><h3 data-ledge>UCLA</h3><br>
+<p data-ab>I earned a B.S. in Bioengineering, a B.S. in Physiological Sciences, and an M.S. in Bioengineering. As a teaching assistant, I taught weekly lab sections and coached students to build their own approach to problems.</p>
+<p data-ab>These five approached the problem by standing near it. They passed.</p></div><div><div class="caps" id="caps" data-ledge></div><p class="say" id="capSay" aria-live="polite">Tap a graduate.</p></div></div></section>
+</div>
+
+<!-- ABOUT -->
+<div id="v-about" class="view" hidden>
+<style>
+#inv{height:min(62vh,480px);cursor:crosshair}
+.choir{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));background:var(--ever);border-radius:26px;padding:26px 10px 0;overflow:hidden}
+.choir button{background:none;border:0;border-radius:0;padding:0 1px;touch-action:none;align-items:flex-end}.choir svg{width:100%;overflow:visible;transition:transform .12s;transform-origin:50% 100%}
+.choir .sh{display:none}.choir .on svg{transform:scale(1.06,1.2)}.choir .on .sh{display:block}.choir .on .cl{display:none}
+@media(max-width:600px){.choir{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:18px}}
+#bricks{position:relative;aspect-ratio:16/13.4;background:#ffd45c;border-radius:26px;overflow:hidden}
+#bricks i{position:absolute;left:0;top:0;width:5.4%;aspect-ratio:1;border-radius:18%;box-shadow:inset 0 -.18em 0 #0002;transition:transform .8s cubic-bezier(.3,1.35,.5,1),background .5s}
+#bricks i::after{content:"";position:absolute;inset:22%;border-radius:50%;background:#ffffff45;box-shadow:0 1px 1px #0003}
+</style>
+<section class="top"><div class="in"><h1 data-ledge>About</h1><p>I'm a bioengineer by training, and I like doing the slow work early so it pays off later. The aliens prefer to just show up.</p></div></section>
+<section class="band job"><div class="in two"><div><h2 data-ledge>Build up, then attack</h2><br>
+<p data-ab>I grew up in Monterey Park on chess, Yu-Gi-Oh, piano, and Legos. In any game, I build up before I attack. In chess, I sacrifice pieces for position. In Yu-Gi-Oh, I played zombie decks, so I'd spend the slow early turns filling my graveyard, then bring it all back in one turn.</p>
+<p data-ab>The snowman works the same way. Hold to build up the snowball, and let go to throw it. A small one stops one alien. A big one keeps going.</p></div>
+<div><div class="game" data-ledge><canvas id="inv" tabindex="0" aria-label="Alien snowball defense. Left and right arrows move, hold Space to grow a snowball and release to throw."></canvas></div><p class="say" id="invSay" aria-live="polite">Slide to move. Hold, then let go.</p></div></div></section>
+<section class="band job"><div class="in two flip"><div><h2 data-ledge>Outside work</h2><br>
+<p data-ab>Outside work, I lift, play piano, and sketch. I like sketching for the hunt more than the drawing, finding the small details in something and working out how to catch them on paper.</p>
+<p data-ab>This is not the piano. These are eight aliens who each know one note.</p><button id="carol">Let them do Jingle Bells</button></div>
+<div class="choir" id="choir" data-ledge></div></div></section>
+<section class="band"><div class="in two"><div><h2 data-ledge>The same pile of pieces</h2><br>
+<p data-ab>What I loved about Legos was the potential. The same pile of pieces could be a shark, a dinosaur, or even a dragon. Big decisions feel like that to me, and I want to lead where they get made.</p>
+<div class="row" id="shapes"></div><br><p>If you're working on something hard, I'd like to hear about it. <a href="https://www.linkedin.com/in/daniel-lu-bio/">Connect with me on LinkedIn</a>.</p></div>
+<div id="bricks" data-ledge role="img" aria-label="A pile of toy bricks that rebuilds itself into different animals"></div></div></section>
+</div>
+</main>
+
+<style>
+footer{background:var(--deep);color:#d8efe7;padding:40px 0 110px}footer a{color:#fff;display:inline-block;padding:10px 0;margin-right:22px}
+footer button{background:none;border-color:#8cc9b6}footer .row{margin:6px 0 16px;position:relative;z-index:51}
+#sky{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden}
+.baby{position:absolute;left:0;top:0;width:66px;pointer-events:auto;cursor:grab;touch-action:none;will-change:transform;-webkit-user-select:none;user-select:none}
+.baby svg{display:block;width:100%;overflow:visible;pointer-events:none}.baby .wing{opacity:0;transition:opacity .2s}.baby.held .wing{opacity:1}
+.playing .baby{pointer-events:none;opacity:.35}
+@media(min-width:860px){.baby{width:84px}}
+#ufo{position:absolute;left:0;top:0;width:120px;pointer-events:auto;cursor:pointer;transform:translate(-300px,0)}#ufo svg{width:100%;display:block}
+#beam{position:absolute;width:110px;background:linear-gradient(#fff3b0cc,#ffd45c33);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);opacity:0}
+.sp{position:absolute;width:14px;height:14px;background:var(--butter);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+</style>
+<footer><div class="in"><p id="count" aria-live="polite"></p><div class="row"><button data-more>One more</button><button id="less">One fewer</button><button id="calm" aria-pressed="false">Everybody hold still</button></div>
+<a href="https://www.linkedin.com/in/daniel-lu-bio/">LinkedIn</a><a href="https://github.com/daniel-lu-bio">GitHub</a><a href="mailto:hello@daniel-lu.com">hello@daniel-lu.com</a><a href="https://daniel-lu.com">The version with no penguins</a></div></footer>
+<div id="sky" aria-hidden="true"><div id="beam"></div><div id="ufo"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)],R=Math.random,rnd=(a,b)=>a+R()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let calm=still;
+const store={get(k){try{return +localStorage.getItem('silly-'+k)||0}catch{return 0}},set(k,v){try{localStorage.setItem('silly-'+k,v)}catch{}}};
+
+/* ---------- sprites (all original) ---------- */
+const svg=(w,h,s)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${s}</svg>`;
+const baby=(c='#fff6e3',d='#e3cfa6')=>svg(100,120,`<g class="wing" fill="#fff" stroke="#cfe3ea" stroke-width="2"><path d="M22 70C-6 40-14 62-8 74c-6 8 2 18 12 16 4 6 14 4 20-4z"/><path d="M78 70c28-30 36-8 30 4 6 8-2 18-12 16-4 6-14 4-20-4z"/></g>
+<ellipse cx="50" cy="9" rx="23" ry="6.5" fill="none" stroke="#c98f10" stroke-width="7"/><ellipse cx="50" cy="9" rx="23" ry="6.5" fill="none" stroke="#ffd45c" stroke-width="4.5"/>
+<g fill="#c68a5c" stroke="#7a4a2a" stroke-width="2"><ellipse cx="39" cy="112" rx="9" ry="6"/><ellipse cx="61" cy="112" rx="9" ry="6"/><circle cx="17" cy="62" r="7"/><circle cx="83" cy="62" r="7"/></g>
+<path d="M50 52c12-2 22 4 30 14l-8 14 4 20c-4 13-48 13-52 0l4-20-8-14c8-10 18-16 30-14z" fill="${c}" stroke="#7d6a45" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M29 80c14 12 30 12 43-2M26 96c16 10 34 9 48-3M34 70c10 9 22 9 32 0" fill="none" stroke="${d}" stroke-width="4" stroke-linecap="round"/>
+<circle cx="50" cy="42" r="28" fill="${c}" stroke="#7d6a45" stroke-width="2.5"/><circle cx="50" cy="44" r="22.5" fill="#d59a6b"/>
+<path d="M33 32c6-12 28-13 34 0-8-5-12-3-16 2-4-5-10-6-18-2z" fill="#3b2417"/><circle cx="41" cy="46" r="3.4" fill="#2a1810"/><circle cx="59" cy="46" r="3.4" fill="#2a1810"/><circle cx="42.2" cy="44.8" r="1.1" fill="#fff"/><circle cx="60.2" cy="44.8" r="1.1" fill="#fff"/>
+<circle cx="35" cy="53" r="4" fill="#e8737a" opacity=".55"/><circle cx="65" cy="53" r="4" fill="#e8737a" opacity=".55"/><path d="M44 54q6 7 12 0" fill="none" stroke="#2a1810" stroke-width="2.6" stroke-linecap="round"/>`);
+const penguin=(o={})=>svg(100,110,`<g fill="#f49a2a" stroke="#a65f0c" stroke-width="2"><ellipse cx="36" cy="102" rx="14" ry="6"/><ellipse cx="64" cy="102" rx="14" ry="6"/></g>
+<path d="M14 56C2 68 2 82 8 88c8-4 12-14 14-22zM86 56c12 12 12 26 6 32-8-4-12-14-14-22z" fill="#16232f"/>
+<path d="M50 8c30 0 38 28 38 54 0 28-16 40-38 40S12 90 12 62C12 36 20 8 50 8z" fill="#22384a"/><path d="M50 40c18-14 30 2 28 26-2 22-12 32-28 32S24 88 22 66c-2-24 10-40 28-26z" fill="#fff"/>
+<circle cx="37" cy="42" r="9" fill="#fff"/><circle cx="63" cy="42" r="9" fill="#fff"/><circle cx="40" cy="43" r="4.4" fill="#111"/><circle cx="60" cy="43" r="4.4" fill="#111"/>
+${o.mad?'<path d="M24 27l21 10M76 27L55 37" stroke="#e8375d" stroke-width="7" stroke-linecap="round"/>':''}<path d="M40 53q10-8 20 0l-10 12z" fill="#f49a2a" stroke="#a65f0c" stroke-width="2" stroke-linejoin="round"/>
+${o.fish?'<g transform="translate(50 82)"><path d="M-20 0q14-14 30 0q-16 14-30 0zM8 0l14-9v18z" fill="#6fd0dc" stroke="#22707b" stroke-width="2.5" stroke-linejoin="round"/><circle cx="-10" cy="-2" r="2" fill="#123"/></g>':''}
+${o.cap?'<g class="cap"><path d="M30 12h40v12q-20 8-40 0z" fill="#0b2822"/><path d="M50-8l40 15-40 15L10 7z" fill="#e8375d"/><path d="M50 7l28 6v14" fill="none" stroke="#ffd45c" stroke-width="3.5"/><circle cx="78" cy="29" r="4.5" fill="#ffd45c"/></g>':''}`);
+const walrus=svg(100,92,`<path d="M50 6c26 0 44 22 44 48 0 24-14 34-44 34S6 78 6 54C6 28 24 6 50 6z" fill="#a8665a" stroke="#673429" stroke-width="3"/><circle cx="34" cy="34" r="6" fill="#fff"/><circle cx="66" cy="34" r="6" fill="#fff"/><circle cx="35" cy="36" r="3.2"/><circle cx="65" cy="36" r="3.2"/><path d="M25 24l16 4M75 24l-16 4" stroke="#673429" stroke-width="4" stroke-linecap="round"/>
+<path d="M38 60l3 26 7-25zM62 60l-3 26-7-25z" fill="#fffbe8" stroke="#673429" stroke-width="2"/><ellipse cx="38" cy="54" rx="15" ry="11" fill="#d39c8e"/><ellipse cx="62" cy="54" rx="15" ry="11" fill="#d39c8e"/><ellipse cx="50" cy="45" rx="7" ry="5" fill="#3b1e18"/><g fill="#673429"><circle cx="32" cy="54" r="1.8"/><circle cx="39" cy="58" r="1.8"/><circle cx="61" cy="58" r="1.8"/><circle cx="68" cy="54" r="1.8"/></g>`);
+const alien=(c,n=1)=>svg(100,110,`<path d="M32 26Q26 10 18 8M68 26q6-16 14-18" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="17" cy="8" r="6" fill="#ffd45c"/><circle cx="83" cy="8" r="6" fill="#ffd45c"/>
+<path d="M50 18c28 0 40 20 38 44-1 14 4 26 6 46H6c2-20 7-32 6-46-2-24 10-44 38-44z" fill="${c}"/><g fill="#fff" stroke="#0003" stroke-width="2">${n==1?'<circle cx="50" cy="46" r="17"/>':n==2?'<circle cx="35" cy="46" r="12"/><circle cx="65" cy="46" r="12"/>':'<circle cx="28" cy="48" r="9"/><circle cx="50" cy="40" r="10"/><circle cx="72" cy="48" r="9"/>'}</g>
+<g fill="#1a1030">${n==1?'<circle cx="50" cy="48" r="8"/>':n==2?'<circle cx="37" cy="48" r="5.5"/><circle cx="63" cy="48" r="5.5"/>':'<circle cx="29" cy="50" r="4"/><circle cx="50" cy="42" r="4.5"/><circle cx="71" cy="50" r="4"/>'}</g>
+<path class="cl" d="M40 76q10 7 20 0" fill="none" stroke="#1a1030" stroke-width="4" stroke-linecap="round"/><g class="sh"><ellipse cx="50" cy="80" rx="13" ry="15" fill="#1a1030"/><ellipse cx="50" cy="88" rx="8" ry="6" fill="#e8375d"/></g>`);
+const alienQuiet=(c,n)=>alien(c,n).replace(/<g class="sh">.*?<\/g>/s,'');
+const snowman=(ok,sc='#e8375d')=>svg(120,170,`<ellipse cx="60" cy="163" rx="46" ry="6" fill="#0003"/><g stroke="#6b4426" stroke-width="5" stroke-linecap="round" fill="none">${ok?'<path d="M34 86L10 58M10 58l-2-10M10 58l-10 0M86 86l24-28M110 58l2-10M110 58l10 0"/>':'<path d="M34 90L8 112M8 112l-8 0M8 112l0 9M86 90l26 22M112 112l8 0M112 112l0 9"/>'}</g>
+<g fill="#f7fdff" stroke="#a9ced8" stroke-width="3"><circle cx="60" cy="130" r="35"/><circle cx="60" cy="86" r="27"/><circle cx="60" cy="50" r="22"/></g><path d="M40 66q20 12 40 0l2 9q-22 13-44 0z" fill="${sc}"/><path d="M70 72l10 24-11 3-7-24z" fill="${sc}"/>
+<g fill="#22384a"><circle cx="52" cy="45" r="3.4"/><circle cx="68" cy="45" r="3.4"/><circle cx="60" cy="96" r="3"/><circle cx="60" cy="122" r="3"/><circle cx="60" cy="136" r="3"/></g><path d="M59 50l24 5-23 4z" fill="#f48a2a"/><path d="${ok?'M50 59q9 8 17 1':'M50 64q9-8 17 0'}" fill="none" stroke="#22384a" stroke-width="3" stroke-linecap="round"/>
+<path d="M42 12h36v18H42z" fill="#22384a"/><path d="M42 23h36v7H42z" fill="${sc}"/><path d="M32 29h56v6H32z" fill="#22384a"/>`);
+const ufo=svg(160,86,`<path d="M46 40C46 8 114 8 114 40z" fill="#bdf0f5" stroke="#5aa6b3" stroke-width="3"/><circle cx="80" cy="30" r="13" fill="#7ed957"/><circle cx="75" cy="28" r="3.2"/><circle cx="85" cy="28" r="3.2"/><path d="M76 35q4 3 8 0" stroke="#143" stroke-width="2" fill="none"/><ellipse cx="80" cy="52" rx="76" ry="21" fill="#e8375d"/><ellipse cx="80" cy="46" rx="60" ry="12" fill="#ff7d97"/><g fill="#ffd45c"><circle cx="26" cy="54" r="5"/><circle cx="53" cy="63" r="5"/><circle cx="80" cy="66" r="5"/><circle cx="107" cy="63" r="5"/><circle cx="134" cy="54" r="5"/></g>`);
+const sweets=[
+ `<path d="M34 88V38a17 17 0 0 1 34 0v6" fill="none" stroke="#b01c3c" stroke-width="21" stroke-linecap="round"/><path d="M34 88V38a17 17 0 0 1 34 0v6" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/><path d="M34 88V38a17 17 0 0 1 34 0v6" fill="none" stroke="#e8375d" stroke-width="15" stroke-dasharray="9 11"/>`,
+ `<path d="M14 82C16 40 32 16 50 16s34 24 36 66q-36 12-72 0z" fill="#3fae5a" stroke="#1f7136" stroke-width="4"/><g fill="#d6ffdc"><circle cx="38" cy="48" r="4"/><circle cx="56" cy="36" r="4"/><circle cx="60" cy="62" r="4"/><circle cx="34" cy="70" r="4"/></g>`,
+ `<path d="M50 8l12 27 30 3-22 20 6 30-26-15-26 15 6-30L8 38l30-3z" fill="#ffd45c" stroke="#c48c0c" stroke-width="4" stroke-linejoin="round"/><path d="M42 44v7M58 44v7M43 59q7 6 14 0" stroke="#7a5600" stroke-width="4" stroke-linecap="round" fill="none"/>`,
+ `<path d="M6 32l22 12v14L6 70zM94 32L72 44v14l22 12z" fill="#8fdcf2" stroke="#1c7f9e" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="51" r="27" fill="#2ea9cf" stroke="#1c7f9e" stroke-width="4"/><path d="M34 38q16 8 32 0M30 52q20 10 40 0M35 67q15 7 30 0" stroke="#d9f6ff" stroke-width="5" fill="none"/>`,
+ `<path d="M26 14h36q8 40 6 46 14-12 20-2 4 12-18 28H30q-8-30-4-72z" fill="#8d5bd6" stroke="#54309a" stroke-width="4" stroke-linejoin="round"/><path d="M22 10h44v16H22z" fill="#fff" stroke="#b9a6de" stroke-width="4" stroke-linejoin="round"/>`,
+ `<circle cx="50" cy="38" r="22" fill="#c97a35" stroke="#7d4415" stroke-width="4"/><path d="M34 56h32l22 10-6 12-16-4 6 18H56l-6-12-6 12H28l6-18-16 4-6-12z" fill="#c97a35" stroke="#7d4415" stroke-width="4" stroke-linejoin="round"/><path d="M43 34v4M57 34v4M42 45q8 7 16 0" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="50" cy="66" r="3.5" fill="#fff"/>`
+].map(s=>svg(100,100,s));
+const img=s=>{const i=new Image;i.src='data:image/svg+xml,'+encodeURIComponent(s);return i};
+const ALC=['#7ed957','#ff8fa8','#5fd3e6','#ffb347','#b58cf2','#8be0b0','#ff7d6b','#d4e157'];
+const I={mad:img(penguin({mad:1})),pen:img(penguin()),wal:img(walrus),ufo:img(ufo),sm:img(snowman(1)),sw:sweets.map(img),al:[0,1,2,3,4].map(i=>img(alienQuiet(ALC[i],i%3+1)))};
+const pic=(c,i,x,y,w,h,r=0)=>{if(!i.complete||!i.naturalWidth)return;c.save();c.translate(x,y);if(r)c.rotate(r);c.drawImage(i,-w/2,-h/2,w,h);c.restore()};
+
+/* ---------- sound ---------- */
+let ac,sound=false;
+const tone=(f,d=.15,type='triangle',v=.12,slide=1,force)=>{if(!sound&&!force)return;try{ac??=new(window.AudioContext||webkitAudioContext);ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(slide!=1)o.frequency.exponentialRampToValueAtTime(f*slide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch{}};
+const boing=()=>tone(260,.22,'sine',.12,2.2),thud=()=>tone(130,.14,'sine',.2,.5),pop=(n=0)=>tone(420*1.12**n,.12,'triangle',.12,1.4),sad=()=>tone(300,.5,'triangle',.1,.4);
+$('snd').onclick=()=>{sound=!sound;$('snd').ariaPressed=sound;$('sndx').setAttribute('d',sound?'M17 9q3 3 0 6M20 6q5 6 0 12':'M17 9l5 6M22 9l-5 6');boing()};
+
+/* ---------- one loop for every canvas ---------- */
+let playT;const playing=()=>{document.body.classList.add('playing');clearTimeout(playT);playT=setTimeout(()=>document.body.classList.remove('playing'),2600)};
+const games=[];
+const seen=new IntersectionObserver(es=>es.forEach(e=>{const g=games.find(g=>g.el===e.target);g.on=e.isIntersecting}));
+const stage=(id,g)=>{const el=$(id),c=el.getContext('2d');Object.assign(g,{el,c,W:0,H:0,on:false});
+ const fit=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h||(w===g.W&&h===g.H))return;const d=Math.min(devicePixelRatio||1,2),first=!g.W;el.width=w*d;el.height=h*d;g.d=d;const ow=g.W;g.W=w;g.H=h;g.size?.(first,ow)};
+ g.ro=new ResizeObserver(fit);g.ro.observe(el);seen.observe(el);games.push(g);
+ g.at=e=>{const r=el.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};return g};
+let last=0;const loop=t=>{const dt=Math.min(.034,(t-last)/1000||.016);last=t;for(const g of games)if(g.on&&g.W){g.c.setTransform(g.d,0,0,g.d,0,0);g.step(dt,t/1000)}babies(dt);requestAnimationFrame(loop)};
+
+/* ---------- 1. snowman stacker ---------- */
+{const say=$('stackSay');let best=store.get('stack');
+const flakes=Array.from({length:70},()=>({x:R(),y:R(),s:rnd(1,3.4),v:rnd(.03,.1)})),stars=Array.from({length:40},()=>[R(),R()*.6,rnd(.7,1.8)]);
+const g=stage('stack',{balls:[],cam:0,fall:null,over:0,t:0,
+ rad(i){return this.B*[1,.77,.6][i%3]},
+ size(first){this.B=clamp(Math.min(this.W*.13,this.H*.12),34,62);this.cx=this.W>820?this.W*.72:this.W/2;this.amp=this.W>820?this.W*.2:this.W*.36;this.reset(1)},
+ reset(demo){this.balls=[];this.cam=0;this.over=0;this.fall=null;this.land(this.cx,0);if(demo)this.land(this.cx+6,0)},
+ land(x){const i=this.balls.length,r=this.rad(i),p=this.balls[i-1];this.balls.push({x,y:p?p.y-(p.r+r)*.82:-r*.9,r,sq:1})},
+ tap(){playing();if(this.over){if(this.over>.7){this.reset();say.textContent='Again.'}return}if(this.fall)return;const n=this.balls.length;this.fall={x:this.hx,y:this.hy,vy:0,r:this.rad(n)};tone(700,.2,'sine',.08,.5)},
+ step(dt,T){const{c,W,H,cx}=this,G=H-54;this.t+=dt;const n=this.balls.length,top=this.balls[n-1];
+  const want=Math.max(0,-top.y-H*.36);this.cam+=(want-this.cam)*Math.min(1,dt*4);
+  const Y=y=>G+y+this.cam;c.clearRect(0,0,W,H);
+  c.fillStyle='#fff';for(const s of stars){c.globalAlpha=.35+.35*Math.sin(T*1.5+s[0]*50);c.beginPath();c.arc(s[0]*W,s[1]*H,s[2],0,7);c.fill()}c.globalAlpha=1;
+  const lift=this.cam*.35;c.fillStyle='#ffd45c';c.beginPath();c.arc(W*.9,H*.14+this.cam*.08,24,0,7);c.fill();
+  c.fillStyle='#2b7d68';c.beginPath();c.moveTo(0,H);for(let x=0;x<=W+20;x+=20)c.lineTo(x,G-70+Math.sin(x*.008+1)*34+lift);c.lineTo(W+20,H);c.fill();
+  for(let i=0;i<9;i++){const x=W*(i+.5)/9+(i%2?14:-10),h=52+(i*37%40),y=G-28+lift*1.6+(i%3)*8;c.fillStyle=i%2?'#0f4a3d':'#0c3d33';for(let k=0;k<3;k++){c.beginPath();c.moveTo(x,y-h+k*h*.24);c.lineTo(x-h*(.2+k*.09),y-h*.5+k*h*.25);c.lineTo(x+h*(.2+k*.09),y-h*.5+k*h*.25);c.fill()}c.fillStyle='#f7fdff';c.beginPath();c.moveTo(x,y-h);c.lineTo(x-h*.1,y-h*.75);c.lineTo(x+h*.1,y-h*.75);c.fill()}
+  c.fillStyle='#f7fdff';c.beginPath();c.moveTo(0,H+4);for(let x=0;x<=W+20;x+=20)c.lineTo(x,Y(-8)+Math.sin(x*.02)*7);c.lineTo(W+20,H+4);c.fill();
+  for(let i=0;i<3;i++){const x=cx+(i-1)*W*.11+(i==1?this.B*2.6:i?this.B*2:-this.B*2),hop=Math.abs(Math.sin(T*5+i))*(this.over?14:4);pic(c,I.pen,x,Y(-16)-hop,42,46,Math.sin(T*3+i)*.08)}
+  this.balls.forEach((b,i)=>{if(b.vx!=null){b.vy+=900*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a=(b.a||0)+b.vx*dt/b.r;if(b.y>-b.r){b.y=-b.r;b.vy*=-.35;b.vx*=.97}}b.sq+=(1-b.sq)*Math.min(1,dt*9);const sway=b.vx==null&&!calm?Math.sin(T*1.4)*i*.35:0;this.ball(b.x+sway,Y(b.y),b,i,i===n-1)});
+  const r=this.rad(n),sp=1.3+Math.min(1.6,n*.07);this.hx=cx+Math.sin(this.t*sp)*this.amp;this.hy=-(G+this.cam)+66+r;
+  if(!this.over){pic(c,I.ufo,this.hx,42,112,60,Math.cos(this.t*sp)*.12);if(!this.fall)this.ball(this.hx,Y(this.hy),{r,sq:1},-1)}
+  const f=this.fall;if(f){f.vy+=1700*dt;f.y+=f.vy*dt;const ty=top.y-(top.r+f.r)*.82;if(f.y>=ty&&!f.miss){const dx=f.x-top.x;if(Math.abs(dx)<(top.r+f.r)*.52){const neat=Math.abs(dx)<8;this.land(neat?top.x:f.x);this.balls[n].sq=.72;this.fall=null;thud();const k=n+1,m=k/3|0;
+     say.textContent=k%3==0?(neat?'Perfect. ':'')+(m==1?'One snowman.':m+' snowmen, one on top of the other.'):neat?'Perfect.':Math.abs(dx)>top.r*.6?'That one is leaning.':k+' snowballs.';if(k%3==0){pop(4);burst(this.el,f.x,Y(top.y))}}
+    else{f.miss=1;this.over=.01;const s=Math.sign(dx);this.balls.forEach((b,i)=>{if(i){b.vx=s*rnd(20,60)*(1+i*.3);b.vy=-rnd(40,160)}});sad();best=Math.max(best,n);store.set('stack',best);say.textContent=`He came apart at ${n} snowballs. Your best is ${best}. Tap to go again.`}}
+   if(this.fall){this.ball(f.x,Y(f.y),{r:f.r,sq:1},-1);if(f.y>f.r*3)this.fall=null}}
+  if(this.over)this.over+=dt;
+  c.fillStyle='#fff';for(const s of flakes){if(!calm){s.y+=s.v*dt*1.6;s.x+=Math.sin(T+s.s*9)*.0004}if(s.y>1){s.y=0;s.x=R()}c.globalAlpha=.8;c.beginPath();c.arc(s.x*W,s.y*H,s.s,0,7);c.fill()}c.globalAlpha=1},
+ ball(x,y,b,i,isTop){const c=this.c,r=b.r;c.save();c.translate(x,y+r*(1-b.sq));c.scale(2-b.sq,b.sq);if(b.a)c.rotate(b.a);
+  const k=i%3;if(k==1&&i>0){c.strokeStyle='#6b4426';c.lineWidth=4;c.lineCap='round';c.beginPath();for(const s of[-1,1]){c.moveTo(s*r*.8,-4);c.lineTo(s*r*1.75,-r*.6);c.moveTo(s*r*1.5,-r*.42);c.lineTo(s*r*1.8,-r*.15)}c.stroke()}
+  const gr=c.createRadialGradient(-r*.3,-r*.35,r*.1,0,0,r);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#cbe6ee');c.fillStyle=gr;c.beginPath();c.arc(0,0,r,0,7);c.fill();
+  c.fillStyle='#22384a';const d=(a,b,s)=>{c.beginPath();c.arc(a*r,b*r,s*r,0,7);c.fill()};
+  if(k==1&&i>0){d(0,-.35,.08);d(0,0,.08);d(0,.35,.08)}
+  if(k==2){d(-.32,-.2,.11);d(.32,-.2,.11);c.fillStyle='#f48a2a';c.beginPath();c.moveTo(-.04*r,-.05*r);c.lineTo(.8*r,.1*r);c.lineTo(-.04*r,.2*r);c.fill();c.strokeStyle='#22384a';c.lineWidth=r*.09;c.lineCap='round';c.beginPath();c.arc(0,.2*r,.38*r,.4,2.6);c.stroke();
+   if(isTop){c.fillStyle='#22384a';c.fillRect(-.62*r,-1.5*r,1.24*r,.75*r);c.fillRect(-r,-.86*r,2*r,.16*r);c.fillStyle='#e8375d';c.fillRect(-.62*r,-1.04*r,1.24*r,.2*r)}}
+  c.restore()}});
+g.el.onclick=()=>g.tap();g.el.onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();g.tap()}}}
+
+/* ---------- 2. six snowmen, one plan ---------- */
+{const names=['Engineering','Quality','Planning','Operations','Legal','Finance'],cols=['#e8375d','#2ea9cf','#ffb347','#8d5bd6','#3fae5a','#ff7d97'],bd=$('board'),say=$('boardSay');let s,n;
+const show=()=>{[...bd.children].forEach((b,i)=>{if(b.dataset.s!=+s[i]){b.dataset.s=+s[i];b.className=s[i]?'y':'';b.firstElementChild.innerHTML=snowman(s[i],cols[i])}b.ariaLabel=names[i]+(s[i]?', agrees':', does not agree')})};
+const flip=i=>{for(const j of[i-1,i,i+1])if(j>=0&&j<6)s[j]=!s[j]};
+const deal=()=>{do{s=Array(6).fill(true);for(let i=0;i<6;i++)if(R()<.5)flip(i)}while(s.filter(x=>x).length>4);n=0;show();say.textContent=s.filter(x=>x).length+' of 6 agree.'};
+bd.innerHTML=names.map(x=>`<button><span style="width:100%;text-align:center"></span>${x}</button>`).join('');
+[...bd.children].forEach((b,i)=>b.onclick=()=>{flip(i);n++;show();pop(i);const k=s.filter(x=>x).length;if(k==6){say.textContent=`All six agree, after ${n} conversation${n>1?'s':''}. Nobody wrote it down.`;burst(bd,bd.clientWidth/2,60);[0,4,7,12].forEach((q,j)=>setTimeout(()=>tone(392*2**(q/12),.25),j*110))}else say.textContent=`${k} of 6 agree.`});
+$('again').onclick=deal;deal()}
+
+/* ---------- 3. penguins with fish, graduates ---------- */
+{const w=$('waddle');w.innerHTML=Array.from({length:5},()=>`<button aria-label="Penguin holding a fish">${penguin({fish:1})}</button>`).join('');const says=['He was told to expect this.','He still has the fish.','That one was asleep.','He is fine down there.','They all saw that.'];
+[...w.children].forEach((b,i)=>b.onclick=()=>{thud();const fell=b.classList.toggle('flop'),k=w.querySelectorAll('.flop').length;$('waddleSay').textContent=!fell?'He is back up, and he remembers.':k==5?'You did all five. The fish are safe.':says[i];if(k==5)setTimeout(()=>{[...w.children].forEach((x,j)=>setTimeout(()=>{x.classList.remove('flop');pop(j)},j*120))},1500)});
+const c=$('caps');c.innerHTML=Array.from({length:5},()=>`<button aria-label="Penguin graduate">${penguin({cap:1})}</button>`).join('');let tot=0;
+const toss=b=>{b.classList.add('up');boing();setTimeout(()=>b.classList.remove('up'),620)};
+[...c.children].forEach((b,i)=>b.onclick=()=>{tot++;if(tot%4==0){[...c.children].forEach((x,j)=>setTimeout(()=>toss(x),j*70));$('capSay').textContent='The whole section passed again.'}else{toss(b);$('capSay').textContent=['Bioengineering.','Physiological Sciences.','Bioengineering, a second time.','Standing.','Fish.'][i]}})}
+
+/* ---------- 4. candy shortage ---------- */
+{const N=7,say=$('candySay'),bar=$('candyBar'),NEED=100;let G,busy,moves,got,sel,cur=[3,3],down,idle=0,done,fx=[],kb=false;
+const cell=(r,c)=>G[r]?.[c],mk=(r,c,k,y=r)=>({k,r,c,x:c,y,s:1});
+const runs=()=>{const out=[];for(let r=0;r<N;r++)for(const v of[0,1]){let st=0;for(let i=1;i<=N;i++){const a=v?cell(st,r):cell(r,st),b=i<N&&(v?cell(i,r):cell(r,i));if(!b||a.k!==b.k){if(i-st>2)out.push({v,l:r,a:st,n:i-st});st=i}}}return out};
+const sw=(a,b)=>{const p=cell(...a),q=cell(...b);G[a[0]][a[1]]=q;G[b[0]][b[1]]=p;[p.r,p.c,q.r,q.c]=[q.r,q.c,p.r,p.c]};
+const hint=()=>{for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const[a,b]of[[0,1],[1,0]]){if(!cell(r+a,c+b))continue;sw([r,c],[r+a,c+b]);const ok=runs().length;sw([r,c],[r+a,c+b]);if(ok)return[[r,c],[r+a,c+b]]}};
+const fill=()=>{do{G=[];for(let r=0;r<N;r++){G[r]=[];for(let c=0;c<N;c++){let k;do k=R()*6|0;while((c>1&&G[r][c-1].k==k&&G[r][c-2].k==k)||(r>1&&G[r-1][c].k==k&&G[r-2][c].k==k));G[r][c]=mk(r,c,k,r-N-2)}}}while(!hint())};
+const tell=t=>{say.textContent=`${got} of ${NEED} candies, ${moves} move${moves==1?'':'s'} left. ${t||''}`;bar.style.width=Math.min(100,got/NEED*100)+'%'};
+const start=()=>{got=0;moves=20;done=false;sel=null;busy=false;fill();tell()};
+const settle=async()=>{let ch=0,ate=0;for(let rs;(rs=runs()).length;ch++){const hit=new Set;let big=0;for(const q of rs){const all=q.n>3;if(all){big=1;fx.push({v:q.v,l:q.l,t:0})}for(let i=all?0:q.a;i<(all?N:q.a+q.n);i++)hit.add(q.v?cell(i,q.l):cell(q.l,i))}
+  hit.forEach(t=>t.die=1);pop(ch*2);if(big)tone(900,.5,'sawtooth',.05,.3);await wait(230);got+=hit.size;ate+=hit.size;
+  for(let c=0;c<N;c++){const keep=[];for(let r=N-1;r>=0;r--)if(!G[r][c].die)keep.push(G[r][c]);let up=1;for(let r=N-1;r>=0;r--){const t=keep.shift();if(t){t.r=r;G[r][c]=t}else G[r][c]=mk(r,c,R()*6|0,-up++)}}
+  tell(big?'The aliens took a row.':ch?'It kept going.':'');await wait(330)}return ate};
+const move=async(a,b)=>{if(busy||done||!cell(...b))return;busy=true;sel=null;idle=0;sw(a,b);await wait(170);if(!runs().length){sw(a,b);thud();await wait(150);busy=false;return}moves--;await settle();if(!hint()){fill();tell('No moves, so the pile was reshuffled.')}
+ if(got>=NEED){done=true;say.textContent=`Order filled with ${moves} moves to spare. The customer has already eaten it. Tap to go again.`;burst(g.el,g.W/2,g.H/2)}else if(!moves){done=true;sad();say.textContent=`${got} of ${NEED}. The customer will take a partial. Tap to go again.`}busy=false};
+const g=stage('candy',{step(dt,T){const{c,W}=this,u=W/N;if(!busy)idle+=dt;const h=idle>5&&!done&&hint();c.fillStyle='#1b5a4c';c.fillRect(0,0,W,W);c.fillStyle='#226a5a';for(let r=0;r<N;r++)for(let q=r%2;q<N;q+=2)c.fillRect(q*u,r*u,u,u);
+  for(const row of G)for(const t of row){t.x+=(t.c-t.x)*Math.min(1,dt*17);t.y+=(t.r-t.y)*Math.min(1,dt*13);if(t.die)t.s=Math.max(0,t.s-dt*5);const on=sel&&sel[0]==t.r&&sel[1]==t.c,hh=h&&h.some(q=>q[0]==t.r&&q[1]==t.c),x=(t.x+.5)*u,y=(t.y+.5)*u;if(on){c.fillStyle='#fff6';c.fillRect(t.c*u,t.r*u,u,u)}const z=u*.86*t.s*(on?1.1+Math.sin(T*9)*.04:1);pic(c,I.sw[t.k],x,y,z,z,hh?Math.sin(T*14)*.14:on?Math.sin(T*8)*.08:0)}
+  if(kb&&document.activeElement===this.el){c.strokeStyle='#fff';c.lineWidth=4;c.strokeRect(cur[1]*u+3,cur[0]*u+3,u-6,u-6)}
+  fx=fx.filter(f=>(f.t+=dt*1.6)<1);for(const f of fx){c.save();if(f.v){c.translate(W/2,W/2);c.rotate(Math.PI/2);c.scale(1,-1);c.translate(-W/2,-W/2)}const x=f.t*(W+120)-60,y=(f.l+.5)*u;c.fillStyle='#ffd45c66';c.fillRect(0,y-u*.4,x,u*.8);pic(c,I.ufo,x,y,u*1.7,u*.92);c.restore()}
+  if(done){c.fillStyle='#0c362d99';c.fillRect(0,0,W,W)}}});
+const pos=e=>{const[x,y]=g.at(e),u=g.W/N;return[clamp(y/u|0,0,N-1),clamp(x/u|0,0,N-1),x,y]};
+g.el.onpointerdown=e=>{playing();kb=false;if(done&&!busy)return start();if(busy)return;const p=pos(e);g.el.setPointerCapture(e.pointerId);if(sel&&Math.abs(sel[0]-p[0])+Math.abs(sel[1]-p[1])==1){move(sel,[p[0],p[1]]);down=null}else{sel=[p[0],p[1]];down=p;pop(-3)}};
+g.el.onpointermove=e=>{if(!down||busy)return;const[,,x,y]=pos(e),dx=x-down[2],dy=y-down[3],u=g.W/N;if(Math.max(Math.abs(dx),Math.abs(dy))>u*.4){const a=[down[0],down[1]];down=null;move(a,Math.abs(dx)>Math.abs(dy)?[a[0],a[1]+Math.sign(dx)]:[a[0]+Math.sign(dy),a[1]])}};
+g.el.onpointerup=g.el.onpointercancel=()=>down=null;
+g.el.onkeydown=e=>{const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(d){e.preventDefault();kb=true;const n=[clamp(cur[0]+d[0],0,N-1),clamp(cur[1]+d[1],0,N-1)];if(sel&&(n[0]!=cur[0]||n[1]!=cur[1]))move(sel,n);cur=n}else if(e.key=='Enter'||e.key==' '){e.preventDefault();kb=true;if(done)start();else sel=sel?null:[...cur]}};
+start()}
+
+/* ---------- 5. angry penguins ---------- */
+if(window.Matter){const M=Matter,say=$('slingSay'),GV=.001*16.667**2;let eng,bods=[],left,lvl=0,bird,pull=null,state='',acc=0,age=0,puffs=[],fly=0,timer=0;
+const L=[o=>[['b',-46,45,22,90],['b',46,45,22,90],['b',0,99,150,18],['w',0,25],['w',0,133]],
+ o=>[['b',-70,40,22,80],['b',0,40,22,80],['b',70,40,22,80],['b',0,89,186,18],['b',-36,133,20,70],['b',36,133,20,70],['b',0,177,120,18],['w',-35,25],['w',0,123],['w',0,211]],
+ o=>[['b',-96,60,24,120],['b',-30,60,24,120],['b',-63,129,106,18],['b',36,35,24,70],['b',100,35,24,70],['b',68,79,108,18],['w',-63,25],['w',68,25],['w',68,113],['b',-63,158,40,40],['w',-63,203]]];
+const g=stage('sling',{size(){this.S=this.H/470;this.w=this.W/this.S;this.G=420;this.ax=this.w<700?105:170;this.ay=305;this.build()},
+ build(){eng=M.Engine.create({positionIterations:10,velocityIterations:8});bods=[];age=0;fly=0;timer=0;state='aim';pull=null;const o=this.w-(this.w<700?135:260),add=(b,t,x)=>{Object.assign(b,{t},x);bods.push(b);M.Composite.add(eng.world,b)};
+  M.Composite.add(eng.world,M.Bodies.rectangle(this.w/2,this.G+100,6000,200,{isStatic:true,friction:.9}));
+  for(const[t,x,y,w,h]of L[lvl%3]())t=='b'?add(M.Bodies.rectangle(o+x,this.G-y,w,h,{density:.0011,friction:.7,restitution:.05}),'b',{w,h}):add(M.Bodies.circle(o+x,this.G-y,24,{density:.0014,friction:.8,restitution:.1}),'w');
+  left=4;bird=null;M.Events.on(eng,'collisionStart',e=>{if(age<.8)return;for(const p of e.pairs){const v=Math.hypot(p.bodyA.velocity.x-p.bodyB.velocity.x,p.bodyA.velocity.y-p.bodyB.velocity.y);if(v>2)thud();for(const b of[p.bodyA,p.bodyB])if(b.t=='w'&&!b.dead&&v>2.4)b.dead=1}})},
+ shoot(vx,vy){bird=M.Bodies.circle(this.ax,this.ay,22,{density:.004,friction:.6,restitution:.35,frictionAir:0});bird.t='p';M.Body.setVelocity(bird,{x:vx,y:vy});M.Body.setAngularVelocity(bird,.08);bods.push(bird);M.Composite.add(eng.world,bird);left--;fly=0;state='fly';boing();say.textContent=['That was the last one.','One penguin left.','Two penguins left.','Three penguins left.'][left]},
+ step(dt,T){const{c,W,H,S,G,ax,ay}=this;acc=Math.min(acc+dt,.05);while(acc>=1/60){acc-=1/60;age+=1/60;M.Engine.update(eng,16.667)}
+  for(const b of bods)if(b.t=='w'&&(b.dead||b.position.x>this.w+60||b.position.y>G+60)){b.gone=1;pop(3);puffs.push({x:b.position.x,y:b.position.y,t:0});M.Composite.remove(eng.world,b)}bods=bods.filter(b=>!b.gone);
+  const w=bods.filter(b=>b.t=='w').length;
+  if(state!='won'&&state!='lost'&&!w){state='won';timer=0;say.textContent=['The fish are back with the penguins.','Two walruses down the ice, and one is thinking about it.','That was the last of the walruses. They will write a letter.'][lvl%3]}
+  if(state=='won'&&(timer+=dt)>2.4){lvl++;this.build();say.textContent=lvl%3?'The walruses built a bigger one.':'The walruses are back where they started.'}
+  if(state=='fly'){fly+=dt;const p=bird.position;if((fly>1.2&&bird.speed<.5)||fly>4.5||p.x>this.w+80||p.x<-80){if(left)state='aim';else if(fly>2.5){state='lost';sad();say.textContent=`${w} walrus${w>1?'es are':' is'} still up there. Tap to go again.`}}}
+  c.scale(S,S);const gr=c.createLinearGradient(0,0,0,G);gr.addColorStop(0,'#7cc9dc');gr.addColorStop(1,'#e2f6f8');c.fillStyle=gr;c.fillRect(0,0,this.w,480);
+  c.fillStyle='#fff';c.beginPath();c.arc(this.w*.62,70,30,0,7);c.fill();c.fillStyle='#b4e0ea';for(let i=0;i<5;i++){const x=i*this.w/4-40,h=110+(i*67%80);c.beginPath();c.moveTo(x-110,G);c.lineTo(x-20,G-h);c.lineTo(x+30,G-h*.7);c.lineTo(x+130,G);c.fill()}
+  c.fillStyle='#f7fdff';c.fillRect(0,G,this.w,80);c.fillStyle='#cfe9ef';c.fillRect(0,G,this.w,6);
+  for(let i=0;i<left-(state=='aim'?1:0);i++)pic(c,I.mad,ax-58-i*32,G-19-Math.abs(Math.sin(T*4+i))*5,36,40);
+  c.lineCap='round';c.strokeStyle='#6b4426';c.lineWidth=13;c.beginPath();c.moveTo(ax,G);c.lineTo(ax,ay+44);c.lineTo(ax+20,ay-6);c.stroke();
+  const px=pull?ax+pull[0]:ax,py=pull?ay+pull[1]:ay;
+  if(state=='aim'&&left){c.strokeStyle='#e8375d';c.lineWidth=8;c.beginPath();c.moveTo(ax+20,ay-4);c.lineTo(px-12,py+4);c.stroke();if(pull){let x=ax,y=ay,vx=-pull[0]*.17,vy=-pull[1]*.17;c.fillStyle='#12483d';for(let i=0;i<46;i++){x+=vx;y+=vy;vy+=GV;if(i%5==4){c.beginPath();c.arc(x,y,5-i*.07,0,7);c.fill()}}}
+   pic(c,I.mad,px,py,54,59,pull?Math.atan2(pull[1],pull[0])*.0-.15:Math.sin(T*3)*.06)}
+  c.strokeStyle='#8a5a34';c.lineWidth=13;c.beginPath();c.moveTo(ax,ay+44);c.lineTo(ax-20,ay-6);c.stroke();if(state=='aim'&&left){c.strokeStyle='#ff6b88';c.lineWidth=8;c.beginPath();c.moveTo(ax-20,ay-4);c.lineTo(px-12,py+4);c.stroke()}
+  for(const b of bods){const{x,y}=b.position;if(b.t=='b'){c.save();c.translate(x,y);c.rotate(b.angle);c.fillStyle='#8fd3e6';c.strokeStyle='#3e93ab';c.lineWidth=3;c.beginPath();c.rect(-b.w/2,-b.h/2,b.w,b.h);c.fill();c.stroke();c.fillStyle='#ffffff8c';c.fillRect(-b.w/2+4,-b.h/2+4,b.w-8,4);c.restore()}else pic(c,b.t=='w'?I.wal:I.mad,x,y,b.t=='w'?56:52,b.t=='w'?51:56,b.angle)}
+  puffs=puffs.filter(p=>(p.t+=dt*1.6)<1);for(const p of puffs){c.globalAlpha=1-p.t;c.fillStyle='#fff';for(let i=0;i<8;i++){c.beginPath();c.arc(p.x+Math.cos(i*.785)*p.t*60,p.y+Math.sin(i*.785)*p.t*60,14*(1-p.t)+3,0,7);c.fill()}c.globalAlpha=1}
+  if(state=='lost'){c.fillStyle='#0c362d66';c.fillRect(0,0,this.w,480)}}});
+const loc=e=>{const[x,y]=g.at(e);return[x/g.S,y/g.S]},set=(dx,dy)=>{const d=Math.hypot(dx,dy),k=Math.min(1,115/(d||1));pull=[dx*k,Math.min(dy*k,95)]};let from=null;
+g.el.style.touchAction='auto';g.el.addEventListener('touchstart',e=>{const[x,y]=loc(e.touches[0]);if(state=='aim'&&Math.hypot(x-g.ax,y-g.ay)<150)e.preventDefault()},{passive:false});
+g.el.onpointerdown=e=>{playing();if(state=='lost'){g.build();say.textContent='Four fresh penguins.';return}const[x,y]=loc(e);if(state!='aim'||Math.hypot(x-g.ax,y-g.ay)>150)return;from=[x,y];g.el.setPointerCapture(e.pointerId);set(0,0)};
+g.el.onpointermove=e=>{if(!from)return;playing();const[x,y]=loc(e);set(x-from[0],y-from[1])};
+const go=()=>{if(pull&&Math.hypot(...pull)>14)g.shoot(-pull[0]*.17,-pull[1]*.17);pull=null;from=null};
+g.el.onpointerup=()=>from&&go();g.el.onpointercancel=()=>{from=null;pull=null};
+g.el.onkeydown=e=>{const d={ArrowUp:[0,-6],ArrowDown:[0,6],ArrowLeft:[-6,0],ArrowRight:[6,0]}[e.key];if(d&&state=='aim'){e.preventDefault();const p=pull||[-70,30];set(p[0]+d[0],p[1]+d[1])}else if(e.key==' '||e.key=='Enter'){e.preventDefault();if(state=='lost')g.build();else if(state=='aim'){pull??=[-90,35];go()}}}}
+else $('slingSay').textContent="The penguins couldn't get here. Reload to send for them again.";
+
+/* ---------- 6. the patient ---------- */
+{const t=$('temp'),draw=()=>{const f=+t.value,m=clamp((f-34)/58,0,1),k=1-m*.86,cold=f<25;$('tv').textContent=f+'°F';
+ $('patient').innerHTML=svg(140,190,`<ellipse cx="70" cy="178" rx="${34+m*34}" ry="${5+m*6}" fill="#7cc9dc"/><g transform="translate(${10+m*4} ${8+m*150}) scale(1 ${k*1.0})" >${snowman(f<50,cold?'#2ea9cf':'#e8375d').replace(/<\/?svg[^>]*>/g,'').replace(/<ellipse[^>]*>/,'')}</g>${[0,1,2,3].map(i=>m>.08&&m<.95?`<path d="M${36+i*22} ${70+m*70+i%2*22}q-6 10 0 13q6-3 0-13z" fill="#4fb4cf"/>`:'').join('')}`).replace('<svg ','<svg style="width:100%;height:auto;display:block" ');
+ $('cc').textContent=cold?'None. Asked about the menu.':f<36?'None.':f<50?'A little warm.':f<64?'Warm. Shorter than at check-in.':f<80?'Very warm. Hat no longer fits.':f<93?'Mostly on the floor.':'He is a puddle. In good spirits.';
+ $('plan').textContent=cold?'Send him home. He wants to stay.':f<36?'Leave the door open.':f<50?'Open a window.':f<64?'Open every window.':f<80?'Move him to the freezer.':f<93?'Get a bucket.':'Turn it back down. He comes back.'};t.oninput=()=>{draw();if(R()<.25)tone(900-t.value*6,.05)};draw()}
+
+/* ---------- 7. aliens ---------- */
+{const say=$('invSay');let A,shots,goo,px,ch,held,lives,wave,score,mode,dir,puff,best=store.get('inv'),keys={},hurt=0;
+const line=t=>say.textContent=t||`Wave ${wave}. ${score} aliens sent home. ${lives} ${lives==1?'scarf':'scarves'} left.`;
+const g=stage('inv',{size(first,ow){if(first)this.reset();else if(ow){const k=this.W/ow;px*=k;A.forEach(a=>a.x*=k)}},
+ reset(){lives=3;wave=0;score=0;px=this.W/2;ch=0;held=false;shots=[];goo=[];puff=[];mode='ready';this.next()},
+ next(){wave++;dir=1;A=[];const n=clamp(this.W/74|0,4,8),rows=Math.min(4,2+(wave>>1)),s=Math.min(46,this.W/(n+2));for(let r=0;r<rows;r++)for(let i=0;i<n;i++)A.push({x:(i+1)*this.W/(n+1),y:36+r*(s+8),s,k:(r+wave)%5,p:R()*6})},
+ step(dt,T){const{c,W,H}=this,f=H-34;c.fillStyle='#241b4a';c.fillRect(0,0,W,H);c.fillStyle='#fff';for(let i=0;i<46;i++){c.globalAlpha=.3+.4*Math.abs(Math.sin(T+i));c.fillRect(i*97%W,(i*53%(H-60)),2,2)}c.globalAlpha=1;
+  c.fillStyle='#8d5bd6';c.beginPath();c.arc(W*.84,H*.6,34,0,7);c.fill();c.strokeStyle='#ffd45c';c.lineWidth=6;c.beginPath();c.ellipse(W*.84,H*.6,56,13,-.3,0,7);c.stroke();
+  c.fillStyle='#f7fdff';c.beginPath();c.moveTo(0,H);for(let x=0;x<=W+12;x+=12)c.lineTo(x,f+6+Math.sin(x*.03)*5);c.lineTo(W+12,H);c.fill();
+  if(mode=='play'){if(keys.l)px-=340*dt;if(keys.r)px+=340*dt;px=clamp(px,26,W-26);if(held)ch=Math.min(1,ch+dt/1.05);
+   const v=(16+wave*7)*(1+1.6*(1-A.length/20))*dir*dt;let edge=0;for(const a of A){a.x+=v;if(a.x<a.s/2+4&&dir<0||a.x>W-a.s/2-4&&dir>0)edge=1}if(edge){dir*=-1;A.forEach(a=>a.y+=16)}
+   if(A.length&&R()<dt*(.35+wave*.15)){const a=A[R()*A.length|0];goo.push({x:a.x,y:a.y+a.s/2})}
+   if(A.some(a=>a.y+a.s/2>f-56)){lives=0;this.end('They reached the snow. ')}}
+  for(const a of A)pic(c,I.al[a.k],a.x,a.y+Math.sin(T*4+a.p)*3,a.s,a.s*1.1,Math.sin(T*3+a.p)*.1);
+  for(const s of shots){s.y-=460*dt;for(const a of A)if(!a.dead&&s.hp>0&&Math.hypot(a.x-s.x,a.y-s.y)<s.r+a.s*.42){a.dead=1;s.hp--;score++;pop(score%8);puff.push({x:a.x,y:a.y,t:0})}goo.forEach(q=>{if(Math.hypot(q.x-s.x,q.y-s.y)<s.r+8)q.dead=1});c.fillStyle='#fff';c.beginPath();c.arc(s.x,s.y,s.r,0,7);c.fill();c.fillStyle='#cbe6ee';c.beginPath();c.arc(s.x+s.r*.25,s.y+s.r*.3,s.r*.5,0,7);c.fill()}
+  const had=A.length;A=A.filter(a=>!a.dead);shots=shots.filter(s=>s.y>-50&&s.hp>0);if(had!=A.length&&A.length)line();if(!A.length&&mode=='play'){this.next();line(`Wave ${wave}. They told their friends.`)}
+  c.fillStyle='#7ed957';for(const q of goo){q.y+=(120+wave*8)*dt;c.beginPath();c.arc(q.x,q.y,7,0,7);c.moveTo(q.x-6,q.y);c.lineTo(q.x,q.y-16);c.lineTo(q.x+6,q.y);c.fill();if(mode=='play'&&!q.dead&&Math.abs(q.x-px)<24&&q.y>f-66&&q.y<f){q.dead=1;lives--;hurt=.5;sad();if(lives)line();else this.end('The snowman is mostly slime now. ')}}goo=goo.filter(q=>!q.dead&&q.y<f+6);
+  puff=puff.filter(p=>(p.t+=dt*2)<1);for(const p of puff){c.globalAlpha=1-p.t;c.fillStyle='#fff';for(let i=0;i<7;i++){c.beginPath();c.arc(p.x+Math.cos(i*.9)*p.t*40,p.y+Math.sin(i*.9)*p.t*40,5,0,7);c.fill()}}c.globalAlpha=1;
+  hurt=Math.max(0,hurt-dt);pic(c,I.sm,px+(hurt?Math.sin(T*60)*4:0),f-32,60,85);if(held){const r=7+ch*30;c.fillStyle=ch==1?'#fff3c4':'#fff';c.beginPath();c.arc(px,f-80-r,r,0,7);c.fill()}
+  for(let i=0;i<lives;i++){c.fillStyle='#e8375d';c.beginPath();c.roundRect(12+i*26,H-20,20,9,4);c.fill()}
+  if(mode=='over'){c.fillStyle='#0c1a2f99';c.fillRect(0,0,W,H)}},
+ end(t){mode='over';held=false;this.ot=performance.now();best=Math.max(best,score);store.set('inv',best);sad();line(`${t}${score} aliens sent home. Your best is ${best}. Tap to go again.`)},
+ down(){playing();if(mode=='over'){if(performance.now()-this.ot<700)return;this.reset()}if(mode=='ready'){mode='play';line()}held=true;ch=0},
+ up(){if(!held)return;held=false;const r=7+ch*30;shots.push({x:px,y:H_(this)-r,r,hp:1+Math.floor(ch*6)});tone(500-ch*300,.2,'sine',.14,1.8);ch=0}});
+const H_=g=>g.H-114;
+g.el.onpointerdown=e=>{g.el.setPointerCapture(e.pointerId);px=g.at(e)[0];g.down()};g.el.onpointermove=e=>{px=clamp(g.at(e)[0],26,g.W-26);if(held)playing()};g.el.onpointerup=g.el.onpointercancel=()=>g.up();
+g.el.onkeydown=e=>{if(e.key=='ArrowLeft')keys.l=1;else if(e.key=='ArrowRight')keys.r=1;else if(e.key==' '){if(!e.repeat)g.down()}else return;e.preventDefault()};g.el.onkeyup=e=>{if(e.key=='ArrowLeft')keys.l=0;if(e.key=='ArrowRight')keys.r=0;if(e.key==' ')g.up()};g.el.onblur=()=>{keys={};held=false}}
+
+/* ---------- 8. choir ---------- */
+let stopCarol=()=>{};
+{const el=$('choir'),semi=[0,2,4,5,7,9,11,12],nm='C D E F G A B C'.split(' ');el.innerHTML=ALC.map((c,i)=>`<button aria-label="Alien who sings ${nm[i]}">${alien(c,i%3+1)}</button>`).join('');const B=[...el.children];
+const sing=(i,d=.45)=>{const f=261.63*2**(semi[i]/12);tone(f,d,'triangle',.2,1,1);tone(f*2.01,d*.8,'sine',.05,1,1);B[i].classList.add('on');clearTimeout(B[i].t);B[i].t=setTimeout(()=>B[i].classList.remove('on'),d*700)};
+B.forEach((b,i)=>{b.onpointerdown=()=>sing(i);b.onkeydown=e=>{if((e.key==' '||e.key=='Enter')&&!e.repeat){e.preventDefault();sing(i)}}});
+let run=0;const btn=$('carol'),song=[[2,1],[2,1],[2,2],[2,1],[2,1],[2,2],[2,1],[4,1],[0,1.5],[1,.5],[2,4],[3,1],[3,1],[3,1.5],[3,.5],[3,1],[2,1],[2,1],[2,.5],[2,.5],[4,1],[4,1],[3,1],[1,1],[0,4]];
+stopCarol=()=>{run++;btn.textContent='Let them do Jingle Bells'};
+btn.onclick=async()=>{if(btn.textContent=='Please stop')return stopCarol();const me=++run;btn.textContent='Please stop';for(const[i,b]of song){if(me!=run)return;sing(i,b*.27);await wait(b*290)}if(me==run)stopCarol()}}
+
+/* ---------- 9. bricks ---------- */
+{const el=$('bricks'),C={g:'#6f8fa3',w:'#f7fdff',k:'#1a2a33',r:'#e8375d',e:'#3fae5a',y:'#f49a2a',h:'#3b2417',s:'#d59a6b',b:'#d8b984',o:'#ffb347'};
+const art={Shark:'.......gg.......|......ggg.......|.....gggg......g|..gggggggggg..gg|.gggkggggggggggg|gggggggggggggggg|wwrwwggggggggggg|.wwwwwwwwggg..gg|...wwwwww......g|.....gg.........',
+Dinosaur:'..eee...........|.ekeee..........|.eeeee..........|...eee..........|...eee..........|...eeeeeeee.....|...eeeeeeeeee...|....eeeeeeeeeee.|....eeeeeeee.eee|....ee...ee...ee|....ee...ee.....|....yy...yy.....',
+Dragon:'.......r....r...|..r...rr...rr...|.rrr..rrr.rrr...|rrkrr.rrrrrrr...|rrrrr..rrrrrr...|yy.rrr.rrrrr...r|y..rrrrrrrrrr..r|....rooorrrrrrrr|....rooorrrrrrr.|.....rr..rr.....|.....rr..rr.....|.....yy..yy.....',
+'Baby Jesus':'.....wwwwww.....|....w......w....|.....wwwwww.....|.....hhhhhh.....|...hhsssssshh...|....skssskss....|....ssssssss....|.....ssrrss.....|...bwwwwwwwwb...|...wwwwwbwwww...|...wwwbbwwwww...|....wwwwwwww....'};
+const px=k=>{const rows=art[k].split('|'),o=12-rows.length;return rows.flatMap((r,y)=>[...r].map((c,x)=>c=='.'?0:{x,y:y+o,c}).filter(Boolean))};
+const max=Math.max(...Object.keys(art).map(k=>px(k).length));el.innerHTML='<i></i>'.repeat(max);const bs=[...el.children],any=Object.values(C);
+const lay=k=>{const p=k?px(k).sort(()=>R()-.5):[];bs.forEach((b,i)=>{const q=p[i],x=q?q.x:rnd(0,15.4),y=q?q.y+.3:k?12.4:rnd(8.6,12.4);b.style.transitionDelay=R()*.35+'s';b.style.background=q?C[q.c]:any[i%any.length];b.style.transform=`translate(${(x*1.1+.8)*100}%,${y*110}%) rotate(${q?0:rnd(-60,60)|0}deg)`});};
+const box=$('shapes');box.innerHTML=Object.keys(art).map(k=>`<button>${k}</button>`).join('')+'<button>Pile</button>';[...box.children].forEach(b=>b.onclick=()=>{lay(art[b.textContent]&&b.textContent);for(let i=0;i<6;i++)setTimeout(()=>tone(rnd(300,900),.05,'square',.03),i*60)});lay('Shark')}
+
+/* ---------- baby Jesuses ---------- */
+const sky=$('sky'),wraps=[['#fff6e3','#e3cfa6'],['#d9f0ff','#a4cbe2'],['#ffe1e7','#eeb0bd'],['#e3f7d8','#b2d79f'],['#efe4ff','#c9b3ea']],flock=[];let ledges=[],lt=0;
+const burst=(el,x,y)=>{const r=el.getBoundingClientRect();sparkle(r.left+x,r.top+y,14)};
+const sparkle=(x,y,n=8)=>{if(still)return;for(let i=0;i<n;i++){const s=document.createElement('div');s.className='sp';sky.append(s);const a=R()*7,d=rnd(30,90);s.animate([{transform:`translate(${x}px,${y}px) scale(1)`},{transform:`translate(${x+Math.cos(a)*d}px,${y+Math.sin(a)*d}px) scale(0) rotate(200deg)`}],{duration:700,easing:'ease-out',fill:'forwards'}).onfinish=()=>s.remove()}};
+const count=()=>{const n=flock.length;$('count').textContent=n==0?'There are no baby Jesuses on this site. It feels different.':n==1?'There is one baby Jesus on this site.':`There are ${n} baby Jesuses on this site. They are all the same one.`};
+const jump=(b,k=1)=>{b.on=null;b.vy=-rnd(520,820)*k;b.vx=rnd(60,210)*(R()<.5?-1:1);b.sq=1.18};
+const addBaby=x=>{if(flock.length>=24)return;const el=document.createElement('div'),w=wraps[flock.length%5],s=innerWidth<860?66:84;el.className='baby';el.innerHTML=baby(...w);sky.append(el);
+ const b={el,w:s,h:s*1.2,x:x??rnd(0,innerWidth-s),y:still?innerHeight-s*1.2:-s*1.4-R()*200,vx:rnd(-80,80),vy:0,sq:1,wait:0,on:null,face:1};let last,mv;
+ el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);b.held=true;b.on=null;el.classList.add('held');last=[e.clientX,e.clientY,e.timeStamp];mv=0;b.vx=b.vy=0};
+ el.onpointermove=e=>{if(!b.held)return;const dx=e.clientX-last[0],dy=e.clientY-last[1],q=Math.max(8,e.timeStamp-last[2])/1000;b.x+=dx;b.y+=dy;mv+=Math.abs(dx)+Math.abs(dy);b.vx=clamp(dx/q*.6,-700,700);b.vy=clamp(dy/q*.6,-900,500);last=[e.clientX,e.clientY,e.timeStamp]};
+ el.onpointerup=el.onpointercancel=()=>{if(!b.held)return;b.held=false;boing();sparkle(b.x+b.w/2,b.y+20);if(mv<8){el.classList.remove('held');jump(b,1.35)}else b.glide=1};
+ flock.push(b);count()};
+function babies(dt){const H=innerHeight,W=innerWidth;if((lt-=dt)<0){lt=.25;ledges=$$('.view:not([hidden]) [data-ledge]')}
+ const rs=ledges.map(e=>[e,e.getBoundingClientRect()]).filter(q=>q[1].top>130&&q[1].top<H-40);
+ for(const b of flock){if(!b.held){
+  if(b.on){const r=b.on===1?null:rs.find(q=>q[0]===b.on)?.[1];if(b.on!==1&&!r)b.on=null;else{b.y=(r?r.top:H)-b.h+3;b.wait-=dt;if(b.wait<0&&!calm){jump(b);if(R()<.3)tone(rnd(300,500),.12,'sine',.03,1.8)}}}
+  else{const py=b.y+b.h,g=b.glide&&b.vy>0?260:1500;b.vy+=g*dt;if(b.glide)b.vy=Math.min(b.vy,150);b.x+=b.vx*dt;b.y+=b.vy*dt;const cy=b.y+b.h,mx=b.x+b.w/2;let hit=null;
+   if(b.vy>0){for(const[e,r]of rs)if(py<=r.top+4&&cy>=r.top&&mx>r.left&&mx<r.right){hit=e;break}if(!hit&&cy>=H)hit=1}
+   if(hit){b.on=hit;b.vy=0;b.vx*=.2;b.sq=.7;b.wait=rnd(.15,1.5);if(b.glide){b.glide=0;b.el.classList.remove('held')}}}
+  if(b.x<0){b.x=0;b.vx=Math.abs(b.vx)}if(b.x>W-b.w){b.x=W-b.w;b.vx=-Math.abs(b.vx)}if(b.y>H)b.y=H-b.h}
+  b.sq+=(1-b.sq)*Math.min(1,dt*8);const tilt=b.on||b.held?0:clamp(b.vx*.05,-14,14);b.el.style.transform=`translate(${b.x.toFixed(1)}px,${(b.y+b.h*(1-b.sq)*.5).toFixed(1)}px) rotate(${tilt.toFixed(1)}deg) scale(${(2-b.sq).toFixed(3)},${b.sq.toFixed(3)})`}}
+$$('[data-more]').forEach(e=>e.onclick=()=>{addBaby(rnd(.1,.8)*innerWidth);boing()});$('less').onclick=()=>{const b=flock.pop();if(b){sparkle(b.x+b.w/2,b.y+b.h/2,12);b.el.remove();pop()}count()};
+const calmB=$('calm'),setCalm=v=>{calm=v;calmB.ariaPressed=v;calmB.textContent=v?'Everybody carry on':'Everybody hold still'};calmB.onclick=()=>setCalm(!calm);setCalm(calm);
+
+/* ---------- the spaceship that borrows words ---------- */
+$$('[data-ab]').forEach(p=>{const t=p.textContent.trim().split(/\s+/);p.textContent='';t.forEach((w,i)=>{if(i)p.append(' ');const s=document.createElement('span');s.className='w';s.textContent=w;p.append(s)})});
+const U=$('ufo'),beam=$('beam');U.innerHTML=ufo;let drop=()=>{};U.onclick=()=>drop();
+const steal=async()=>{const ws=$$('.view:not([hidden]) .w').filter(w=>{const r=w.getBoundingClientRect();return w.textContent.length>3&&r.top>230&&r.bottom<innerHeight-70});if(!ws.length||calm||document.hidden||document.body.classList.contains('playing'))return;
+ const w=ws[R()*ws.length|0],r=w.getBoundingClientRect(),x=clamp(r.left+r.width/2-60,-10,innerWidth-110),y=Math.max(70,r.top-170),sy=scrollY,o={fill:'forwards',easing:'ease-in-out'};
+ await U.animate([{transform:`translate(-160px,${y-60}px) rotate(-8deg)`},{transform:`translate(${x}px,${y}px)`}],{...o,duration:1300}).finished;const off=scrollY-sy;
+ if(Math.abs(off)<30){Object.assign(beam.style,{left:x+5+'px',top:y+52+'px',height:r.bottom-y-46+'px'});beam.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.8},{opacity:0}],1500);tone(500,1.2,'sine',.05,2);
+ const up=w.animate([{transform:'none',opacity:1},{transform:`translateY(${y+40-r.top}px) scale(.2) rotate(40deg)`,opacity:0}],{duration:1250,delay:150,fill:'forwards',easing:'ease-in'});await up.finished;
+ let early;const back=new Promise(q=>drop=()=>{early=1;q()});const out=U.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${innerWidth+160}px,${y-90}px) rotate(10deg)`}],{...o,duration:1700,delay:900});await Promise.race([out.finished,back]);if(!early)await Promise.race([wait(1800),back]);drop=()=>{};
+ up.cancel();boing();w.animate([{transform:'translateY(-160px) rotate(-30deg)',opacity:0},{transform:'translateY(0) rotate(0)',opacity:1,offset:.6},{transform:'translateY(-14px) rotate(4deg)',offset:.8},{transform:'none'}],{duration:800,easing:'ease-in'});if(early)await out.finished}
+ else await U.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${innerWidth+160}px,0)`}],{...o,duration:900}).finished};
+(async()=>{for(;;){await wait(rnd(4500,8000));try{await steal()}catch{}}})();
+
+/* ---------- pages ---------- */
+const route=()=>{const k=['home','work','about'].find(k=>'#'+k==location.hash)||'home';for(const v of $$('.view'))v.hidden=v.id!='v-'+k;$$('header a:not(.me)').forEach(a=>a.hash=='#'+k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));document.title={home:'Daniel Lu, but silly',work:'Work – Daniel Lu, but silly',about:'About – Daniel Lu, but silly'}[k];stopCarol();scrollTo(0,0);flock.forEach(b=>{if(b.on&&b.on!==1)b.on=null});lt=0};
+addEventListener('hashchange',route);route();
+const n0=innerWidth<860?5:7;for(let i=0;i<n0;i++)still?addBaby():setTimeout(addBaby,i*220,(i+.2)/n0*innerWidth*.95);
+requestAnimationFrame(loop);
+}
+</script></body></html>

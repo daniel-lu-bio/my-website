@@ -79,7 +79,7 @@ summary::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border
 <p id="m" role="alert"></p>
 </form></div>
 <div id="app" hidden>
-<header class="in head"><h1 id="title"></h1><nav class="pills" aria-label="Views"><a class="pill" href="#home" data-v="home">Home</a><a class="pill" href="#today" data-v="today">Ideas</a><a class="pill" href="#status" data-v="status">Status</a><a class="pill" href="#projects" data-v="lab">Projects</a><button class="pill" id="out">Lock</button></nav></header>
+<header class="in head"><h1 id="title"></h1><nav class="pills" aria-label="Views"><a class="pill" href="#home" data-v="home">Home</a><a class="pill" href="#today" data-v="today">Ideas</a><a class="pill" href="#app/make" data-v="make">Creations</a><a class="pill" href="#status" data-v="status">Status</a><a class="pill" href="#projects" data-v="lab">Projects</a><button class="pill" id="out">Lock</button></nav></header>
 <main><div id="home"></div><div id="today" hidden></div><div id="view" hidden></div></main>
 </div>
 <script>{
@@ -93,6 +93,7 @@ const ART={
  people:'<circle cx="80" cy="58" r="46"/><circle cx="80" cy="58" r="27"/><circle class="f" cx="80" cy="58" r="8"/><circle class="h" cx="107" cy="58" r="8"/><circle class="f2" cx="66" cy="35" r="6"/><circle class="f2" cx="47" cy="90" r="6"/><circle class="f2" cx="112" cy="25" r="6"/>',
  ideas:'<path d="M62 82h36M66 94h28M60 70a29 29 0 1 1 40 0c-3 3-4 6-4 12H64c0-6-1-9-4-12z"/><path d="M80 4v0M30 48h-9M139 48h-9M43 14l-6-6M117 14l6-6"/>',
  talk:'<rect x="66" y="10" width="28" height="52" rx="14"/><path d="M50 48a30 30 0 0 0 60 0M80 78v20M62 98h36"/>',
+ make:[0,1,2,3,4,5].map(i=>`<rect class="${i==1?'h':i%2?'f2':'f'}" x="${14+i%3*48}" y="${i<3?6:66}" width="36" height="36" rx="9"/>`).join('')+'<path d="M80 42v24M32 42 74 66M128 42 86 66"/>',
  lab:'<path d="M66 8v34L38 94a8 8 0 0 0 7 12h70a8 8 0 0 0 7-12L94 42V8M58 8h44M50 74h60"/><circle class="h" cx="72" cy="88" r="7"/><circle class="h" cx="92" cy="60" r="5"/>',
  play:[0,1,2,3].flatMap(r=>[0,1,2,3,4].map(c=>`<circle class="${(r*3+c*2)%5<2?'h':''}" cx="${32+c*24}" cy="${20+r*25}" r="${(r*3+c*2)%5<2?8:6}"/>`)).join(''),
  map:'<circle cx="80" cy="56" r="40" stroke-dasharray="2 10"/><circle class="h" cx="80" cy="16" r="10"/><circle class="f2" cx="118" cy="44" r="10"/><circle class="f2" cx="104" cy="88" r="10"/><circle class="h" cx="56" cy="88" r="10"/><circle class="f2" cx="42" cy="44" r="10"/>'};
@@ -182,14 +183,14 @@ const inside=(docs,H,links)=>{ // runs in the frame, before the app
  window.H=H;window.GO=h=>parent.postMessage({go:h},'*');const ask=async m=>{const q=m[m.length-1].content;let c='';try{await navigator.clipboard.writeText(q);c=' I copied your question, so you can paste it there.'}catch{}return{text:'Claude can’t answer on this site. Tap “Talk” at the top.'+c}};
  window.claude={use:async n=>n=='db'?db:n=='sample'?ask:null};
  try{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';(document.querySelector('dialog[open]')||document.body).append(a);a.select();const done=document.execCommand('copy');a.remove();if(!done)throw Error('copy')}}})}catch{}
- document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href'),k=Object.keys(links).find(k=>u.startsWith(k));if(k){e.preventDefault();window.GO(links[k])}},true)};
+ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const u=a.getAttribute('href'),k=Object.keys(links).find(k=>u.startsWith(k));if(k){e.preventDefault();const m=/#((?:idea|c)-[a-z0-9-]+|together)$/.exec(u);window.GO(links[k]+(m&&/^app\/(talk|make)$/.test(links[k])?'/'+m[1]:''))}},true)};
 async function view(n,more){
  const box=$('#view'),key=n+'/'+(more||'');if(shown==key)return;shown=key;const me=++turn;box.innerHTML='<div class="bar"><a href="#home">‹ Home</a><span>Opening…</span></div>';
  try{
   const [o,mine]=[await read('view-'+n+'.json'),await mineGet(n)];if(me!=turn)return;const docs={};for(const p in o.docs)docs[p]=o.docs[p].data;
   for(const p in mine){if(o.docs[p]&&o.docs[p].at>=mine[p].at){delete mine[p];continue}if(mine[p].data===null)delete docs[p];else docs[p]=mine[p].data}
   const links={'https://daniel-lu.com/system/#today':'today','https://daniel-lu.com/system/':'home'};for(const a in CONF.apps)if(CONF.apps[a][1])links[CONF.apps[a][1]]=a=='lab'?'projects':'app/'+a;
-  const start=n=='talk'&&more?'#next-'+more:n=='lab'?'/'+(more||''):'',J=x=>JSON.stringify(x).replace(/</g,'\\u003c');
+  const start=n=='talk'&&more?(/^idea-/.test(more)?'#':'#next-')+more:n=='make'&&more?'#'+more:n=='lab'?'/'+(more||''):'',J=x=>JSON.stringify(x).replace(/</g,'\\u003c');
   const talk=n=='talk'?'<style>#talk,#f{display:none!important}</style>':'';
   const code='<script>('+inside+')('+J(docs)+','+J(start)+','+J(links)+')<\/script>'+talk,html=o.html.replaceAll('location.hash','(window.H||"")');
   const f=document.createElement('iframe');f.title=CONF.apps[n][0];f.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox');f.srcdoc=/<head>/i.test(html)?html.replace(/<head>/i,m=>m+code):code+html;
@@ -202,10 +203,10 @@ async function view(n,more){
  }catch{if(me==turn){shown='';box.innerHTML='<div class="bar"><a href="#home">‹ Home</a><span></span></div><p class="in" style="padding-block:20px">This page didn’t open. Check your connection, then go back and try again.</p>'}}
 }
 addEventListener('message',e=>view.on?.(e));
-const route=h=>{const m=/^(?:app\/(todo|people|talk|play|map)|(projects)|(status))(?:\/([a-z0-9-]+))?$/.exec(h);return m?[m[1]||(m[2]?'lab':'status'),m[4]]:null};
+const route=h=>{const m=/^(?:app\/(todo|people|talk|play|map|make)|(projects)|(status))(?:\/([a-z0-9-]+))?$/.exec(h);return m?[m[1]||(m[2]?'lab':'status'),m[4]]:null};
 let T,dates=[],date;const title=()=>{const h=location.hash.slice(1),app=route(h),v=app?app[0]:h=='today'?h:'home';for(const x of['home','today'])$('#'+x).hidden=x!=v;$('#view').hidden=!app;document.body.classList.toggle('app',!!app);if(app)view(...app);else{shown='';turn++;view.on=null;$('#view').replaceChildren()}if(v=='home')homeView.draw?.();document.querySelectorAll('[data-v]').forEach(a=>a.dataset.v==v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('#title').textContent=app?CONF.apps[v][0]:v=='home'?'Home base':date==new Date().toLocaleDateString('en-CA')?'Today’s ideas':'Ideas for '+nice(date,{weekday:'long',month:'short',day:'numeric'});document.title=$('#title').textContent};
 const go=async d=>{T=DAYS[d]??=await read(d+'.json');date=d;todayView(T,$('#today'),dates,go);title()};
-const open=async()=>{dates=(await get('index.json')).days;CONF=await read('home.json');CONF.apps.status??=['All projects',''];await go(dates[0]);homeView($('#home'),T,CONF);$('#lock').hidden=true;$('#app').hidden=false;title()};
+const open=async()=>{dates=(await get('index.json')).days;CONF=await read('home.json');CONF.apps.status??=['All projects',''];const more=await read('more.json').catch(()=>null);CONF.apps.make??=[$('[data-v=make]').textContent,more?.make||''];if(more?.tile&&!CONF.tiles.some(t=>t[0]=='make'))CONF.tiles.splice(CONF.tiles.findIndex(t=>t[0]=='talk')+1||CONF.tiles.length,0,more.tile);await go(dates[0]);homeView($('#home'),T,CONF);$('#lock').hidden=true;$('#app').hidden=false;title()};
 addEventListener('hashchange',()=>{if(!$('#app').hidden){title();scrollTo(0,0)}});
 $('#out').onclick=async()=>{try{await store('readwrite',s=>s.clear())}catch{}location.replace(location.pathname);location.reload()};
 $('#f').addEventListener('submit',async e=>{e.preventDefault();const b=$('#b'),m=$('#m');b.disabled=true;b.textContent='Opening…';m.textContent='';

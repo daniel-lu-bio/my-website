@@ -366,7 +366,7 @@ const get0=async f=>{const r=await fetch(f,{cache:'no-cache'});if(!r.ok)throw Er
 // Changes: everything a person does here, apart from ratings, is kept field by field, encrypted on this device, and saved by itself through the feed below.
 // Each field holds its new value, the value it replaced, when it changed, and the last value sent. That way the morning run can add it to Daniel's own lists without undoing a newer edit there.
 // SYNC names the pages and collections the run knows how to save (scripts/taps.mjs in research-ops has the same list). Drafts never leave the device.
-const SYNC={levers:[''],projects:[''],todo:['ticks','errands'],people:['people'],ventures:['ideas','talks'],talk:['state','themes'],play:['moves'],news:['saved'],interview:['answers'],blocks:['blocks']};
+const SYNC={levers:[''],projects:[''],todo:['ticks','errands'],people:['people'],ventures:['ideas','talks'],talk:['state','themes'],play:['moves'],news:['saved'],interview:['answers'],blocks:['blocks'],heart:['answers'],deal:['answers']};
 const syncs=(n,p)=>!!SYNC[n]?.includes(p.includes('/')?p.split('/')[0]:''),slotOf=n=>n+(person()?'-'+person():''),same=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null),stamp=()=>new Date().toISOString();
 const stored=async k=>{try{const t=localStorage.getItem(k);return t?await open1(JSON.parse(t)):{}}catch{return{}}};
 let line=Promise.resolve();const edit=(n,fn)=>{const go=line.then(async()=>{const k='edit-'+slotOf(n),E=await stored(k),was=JSON.stringify(E);fn(E);if(JSON.stringify(E)!=was)localStorage.setItem(k,await locked(E));return E});line=go.catch(()=>{});return go};
@@ -375,7 +375,7 @@ const change=(n,p,data,prev)=>edit(n,E=>{const at=stamp();if(data===null){E[p]={
 const owed=E=>Object.entries(E).flatMap(([p,e])=>{if(p.startsWith('drafts/'))return[];if(e.del)return e.on?[]:[[p,{del:e.del}]];const f=Object.entries(e.f).filter(([,x])=>!same(x.v,x.on?x.out:x.was));return f.length?[[p,{neu:!!e.neu,f:Object.fromEntries(f.map(([k,x])=>[k,[x.v,x.was,x.at]]))}]]:[]});
 // What a page shows: Claude's copy, with this person's own changes on top, from this device and their others. A change the copy already holds is dropped.
 const lay=async(n,o,docs)=>{const thru=person()?'':o.through||'',base=o.docs||{},seen=await Promise.race([heardMine(n).catch(()=>[]),new Promise(r=>setTimeout(r,2500,[]))]);
- const E=await edit(n,E=>{for(const p in E){const e=E[p],b=base[p],day=/^(?:ticks\/|blocks\/)?(\d{4}-\d\d-\d\d)_/.exec(p);if(day&&Date.now()-Date.parse(day[1])>14*864e5){delete E[p];continue}
+ const E=await edit(n,E=>{for(const p in E){const e=E[p],b=base[p],day=/^(?:ticks\/|blocks\/|answers\/)?(\d{4}-\d\d-\d\d)_/.exec(p);if(day&&Date.now()-Date.parse(day[1])>14*864e5){delete E[p];continue}
    if(e.del){if(e.on&&e.on<=thru||!b&&o.made>e.del)delete E[p];continue}
    for(const k in e.f){const x=e.f[k];if(same(x.v,x.on?x.out:x.was)&&(!x.on||x.on<=thru)||b&&b.at>=x.at&&same(b.data[k],x.v))delete e.f[k]}if(!Object.keys(e.f).length)delete E[p]}});
  const all={},put=(p,e)=>{const a=all[p]??={f:{}};if(e.del&&!(a.del>e.del))a.del=e.del;a.neu||=e.neu;for(const k in e.f||{})if(!(a.f[k]?.at>e.f[k].at))a.f[k]=e.f[k]};

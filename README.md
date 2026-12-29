@@ -9,3 +9,7 @@ My personal site. Plain HTML and CSS, no build step, served by GitHub Pages.
 - `CNAME` sets the custom domain
 
 To change the site, edit the HTML and push to `main`.
+
+## What runs here
+- **Daily check** (`.github/workflows/daily.yml`, 8:47 AM Pacific): tests every link, the certificate, and the sitemap, and opens an issue when something is wrong. By hand: `python3 scripts/daily-check.py`.
+- `system/data/` is written by scripts and encrypted. Don't edit it by hand.

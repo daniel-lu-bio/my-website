@@ -50,6 +50,11 @@ body {
 nav { display: flex; flex-wrap: wrap; gap: 1.1rem; }
 nav a { font-size: 0.95rem; color: var(--muted); text-decoration: none; }
 nav a:hover, nav a[aria-current="page"] { color: var(--accent); }
+@media (max-width: 480px) { /* five links: the name on one line, the links below it */
+  .site-head .wrap { flex-direction: column; align-items: flex-start; gap: 0.2rem; padding-block: 0.7rem; }
+  .site-head nav { gap: 0.2rem 0.75rem; }
+  .site-head nav a { font-size: 0.92rem; }
+}
 
 /* type */
 h1 { font-size: clamp(2.1rem, 6vw, 3.1rem); line-height: 1.1; letter-spacing: -0.03em; font-weight: 700; }

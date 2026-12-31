@@ -1,0 +1,19 @@
+# Checks that every file in system/data is encrypted, and that public pages hold nothing private. It changes nothing.
+name: Privacy guard
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+      - run: node --test scripts/privacy-guard.test.mjs
+      - run: node scripts/privacy-guard.mjs

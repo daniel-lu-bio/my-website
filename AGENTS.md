@@ -8,4 +8,4 @@ ChatGPT, Codex, and Claude may change anything here. When Daniel asks for a chan
 4. Edit only the lines that need it. Don't rewrite a whole file for a small change.
 5. Words on the public pages are Daniel's: write them in his own voice, short and plain.
 6. Keep one change to a commit, so it's easy to undo. Never force a push.
-7. Test with `python3 scripts/daily-check.py`.
+7. Test with `python3 scripts/daily-check.py` and `node scripts/privacy-guard.mjs`.
